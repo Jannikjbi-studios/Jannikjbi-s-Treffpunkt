@@ -161,7 +161,7 @@ export function buildLogMessage(input: LogEmbedInput): RESTPostAPIChannelMessage
     input.flags.length > 0 && text(truncate(`**Hinweise** (keine Bewertung)\n${input.flags.map((f) => `• ${f}`).join("\n")}`, 1000)),
     separator(false),
     text(`-# Eingegangen ${discordTime(new Date(), "R")}`),
-    input.claimCustomId ? claimRow(input.teamUrl, input.claimCustomId, input.interview ?? true) : linkButtons([{ label: "Im Team-Bereich öffnen", url: input.teamUrl }]),
+    input.claimCustomId ? claimRow(input.teamUrl, input.claimCustomId, input.interview ?? true) : linkButtons([{ label: "Zur Bewerbung", url: input.teamUrl }]),
   ]);
 }
 
@@ -174,7 +174,7 @@ function claimRow(url: string, customId: string, interview: boolean): APIActionR
       { label: "In Prüfung", customId: `nv:status:IN_REVIEW:${id}`, emoji: "🔎" },
       ...(interview ? [{ label: "Zum Gespräch", customId: `nv:status:INTERVIEW:${id}`, emoji: "🎙️" }] : []),
     ],
-    { label: "Öffnen", url },
+    { label: "Zur Bewerbung", url },
   );
 }
 
