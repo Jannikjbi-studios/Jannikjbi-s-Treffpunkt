@@ -85,6 +85,19 @@ export const versionLabel = (e: Pick<ChangelogEntry, "version">) => `Version ${e
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "v1.1",
+    version: "1.1",
+    date: "2026-11-28",
+    title: "Tickets direkt aus Discord",
+    items: [
+      { kind: "neu", text: "**Support-Tickets** – Frage, Problem auf dem Discord, Meldung oder Partnerschaft: in #ticket-erstellen auf „Ticket erstellen“, Kategorie wählen, kurz beschreiben – fertig. Ein Portal-Konto wird bei Bedarf automatisch angelegt." },
+      { kind: "neu", text: "**Meine Tickets** – Knopf im Panel zeigt deine offenen Tickets, Bewerbungen und Anträge, nur für dich sichtbar." },
+      { kind: "neu", text: "**Zurückschreiben aus Discord** – Nachrichten vom Team haben wieder den Knopf „Zurückschreiben“: Antwort direkt in Discord eintippen, sie landet im Portal. Das Team antwortet im Bot-Log mit „Antworten“." },
+      { kind: "besser", text: "**Bausteine** – ein gewählter Baustein ersetzt jetzt den ganzen Text, statt angehängt zu werden. Pro Nachricht gibt es immer nur einen Baustein." },
+      { kind: "fix", text: "**Links in DMs und im Bewerbungs-Kanal** – zeigen wieder aufs Portal (vorher fehlte die Adresse). Neue Bewerbungen haben im Kanal den Knopf „Zur Bewerbung“, und „Übernehmen“ funktioniert wieder." },
+    ],
+  },
+  {
     id: "v1.0",
     version: "1.0",
     date: "2026-11-21",
