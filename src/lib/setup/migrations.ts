@@ -524,6 +524,11 @@ const MIGRATIONS: { id: string; run: (db: PrismaClient, opts: Options) => Promis
     id: "2026-11-sponsoring-anfrage",
     run: async (db, o) => (o.dryRun ? 0 : renameToSponsoring(db)),
   },
+  // Neue Art „Support-Ticket“ (/positionen/ticket, startet offen) samt Bausteinen – auch per Discord-Panel
+  {
+    id: "2026-11-support-ticket",
+    run: async (db, o) => (o.dryRun ? 0 : (await import("@/lib/setup/base-seed")).seedKinds(db)),
+  },
   // Anträge wie Stellen unter /antraege/<slug>: Werbe-Antrag bekommt den Link /antraege/werbung
   {
     id: "2026-11-antraege",

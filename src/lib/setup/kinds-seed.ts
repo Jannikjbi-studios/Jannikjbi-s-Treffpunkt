@@ -255,5 +255,43 @@ export const PROMO_SEED: KindSeed = {
   ],
 };
 
-/** Weitere Bewerbungsarten neben „Team“: Partner-Anfrage und Anträge (Sponsoring-Anfrage). */
-export const KIND_SEEDS: KindSeed[] = [PARTNER_SEED, PROMO_SEED];
+/** Support-Ticket: Frage, Problem oder Meldung – im Portal oder direkt aus Discord. Startet offen. */
+export const SUPPORT_SEED: KindSeed = {
+  type: { key: "support", name: "Support-Tickets", description: "Fragen, Probleme und Meldungen an das Team" },
+  position: {
+    slug: "ticket",
+    title: "Support-Ticket",
+    tagline: "Frage, Problem oder etwas zu melden? Das Team hilft dir.",
+    description:
+      "Du hast eine Frage, ein Problem auf dem Discord oder willst etwas melden? Beschreib kurz, worum es geht – das Team meldet sich per DM. Antworten kannst du direkt in Discord oder hier im Portal. Schneller geht es aus Discord heraus: #ticket-erstellen → „Ticket erstellen“.",
+    icon: "headset",
+    status: "OPEN",
+    cooldownDays: 0,
+    tasks: ["Kurz beschreiben, worum es geht", "Das Team meldet sich per DM", "Antworten per Discord oder im Portal"],
+    requirements: ["Du bist auf dem Treffpunkt-Discord, damit wir dich erreichen", "Bei Meldungen: bitte mit Name und Beweis (Screenshot, Link)"],
+    sections: [
+      {
+        key: "support.ticket",
+        title: "Dein Anliegen",
+        description: "Je genauer, desto schneller können wir helfen.",
+        questions: [
+          { key: "support.category", label: "Worum geht es?", type: "SELECT", options: ["❓ Frage", "🛠️ Problem auf dem Discord", "🚨 Person oder Nachricht melden", "🤝 Partnerschaft & Werbung", "💬 Sonstiges"] },
+          { key: "support.subject", label: "Betreff", type: "SHORT_TEXT", maxLength: 100, placeholder: "z. B. Meine Rolle fehlt" },
+          { key: "support.details", label: "Beschreibung", type: "LONG_TEXT", minLength: 10, maxLength: 2000, placeholder: "Was ist passiert? Wer ist beteiligt? Links oder Screenshots helfen." },
+        ],
+      },
+    ],
+  },
+  templates: [
+    { category: "EINGANG", title: "Ticket – Schauen wir uns an", body: "Moin {name}! 👋\n\ndanke für dein Ticket {bewerbungs_id}. Wir schauen es uns an und melden uns gleich.\n\n{teammitglied}" },
+    { category: "RUECKFRAGE", title: "Ticket – Kurze Rückfrage", body: "Moin {name},\n\ndamit wir dir helfen können, brauchen wir noch eine Info:\n\n{grund}\n\nAntworte einfach mit „Zurückschreiben“ unter dieser Nachricht.\n\n{teammitglied}" },
+    { category: "ANNAHME", title: "Ticket – Erledigt", body: "Moin {name},\n\ndein Ticket {bewerbungs_id} ist erledigt:\n\n{grund}\n\nWenn noch etwas ist, mach einfach ein neues Ticket auf. Schönen Tag noch! 💜\n\n{teammitglied}" },
+    { category: "ABLEHNUNG", title: "Ticket – Können wir nicht helfen", body: "Moin {name},\n\nzu deinem Ticket {bewerbungs_id}: Hier können wir leider nicht weiterhelfen.\n\n{grund}\n\n{teammitglied}" },
+    { category: "EINLADUNG", title: "Ticket – Kurz im Voice klären", body: "Moin {name},\n\nzu deinem Ticket {bewerbungs_id}: Das klären wir am besten kurz im Voice. Schreib einfach, wann du Zeit hast – dann holt dich jemand aus dem Team in den Support-Raum.\n\n{teammitglied}" },
+    { category: "SONSTIGES", title: "Ticket – Weitergeleitet", body: "Moin {name},\n\ndein Ticket {bewerbungs_id} haben wir an die Leitung weitergegeben – die meldet sich bei dir. Du musst nichts weiter tun.\n\n{teammitglied}" },
+    { category: "ERINNERUNG", title: "Ticket – Noch aktuell?", body: "Moin {name},\n\nwir hatten dir zu {bewerbungs_id} geschrieben und noch nichts gehört. Ist das Thema noch aktuell? Sonst schließen wir das Ticket in ein paar Tagen.\n\n{teammitglied}" },
+  ],
+};
+
+/** Weitere Bewerbungsarten neben „Team“: Partner-Anfrage, Anträge (Sponsoring-Anfrage) und Support-Tickets. */
+export const KIND_SEEDS: KindSeed[] = [PARTNER_SEED, PROMO_SEED, SUPPORT_SEED];

@@ -51,6 +51,7 @@ export function DiscordPreview({
   body,
   publicId,
   author,
+  answerButton = false,
   linkLabel = "Status ansehen",
 }: {
   title: string;
@@ -58,6 +59,8 @@ export function DiscordPreview({
   publicId?: string | null;
   /** Persönlicher Absender; ohne Angabe "TREFFPUNKT // TEAM" */
   author?: { name: string; iconUrl: string } | null;
+  /** Knopf „Zurückschreiben“ zeigen (Team-Nachrichten, wenn Discord-Interaktionen eingerichtet sind) */
+  answerButton?: boolean;
   /** Beschriftung des Link-Knopfs */
   linkLabel?: string;
 }) {
@@ -122,6 +125,11 @@ export function DiscordPreview({
               {publicId ? `Bewerbung ${publicId}` : "Jannikjbi's Treffpunkt"} · Heute
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
+              {answerButton && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium" style={{ background: t.button, color: t.buttonText }}>
+                  ✍️ Zurückschreiben
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium" style={{ background: t.button, color: t.buttonText }}>
                 {linkLabel} ↗
               </span>

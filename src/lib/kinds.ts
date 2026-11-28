@@ -8,10 +8,12 @@
  *  - partner: Partner-Anfrage (Server, Creator, Marke) → Team antwortet, kein Gespräch, keine Team-Rollen
  *  - promo:   Anträge (z. B. Sponsoring-Anfrage: Jannik soll ein Spiel, eine App oder ein Produkt vorstellen) –
  *             beliebig viele, wie Stellen unter /antraege/<slug>, kein Gespräch, keine Rollen
+ *  - support: Support-Tickets (Frage, Problem, Meldung) – im Portal unter /positionen/ticket oder direkt
+ *             aus Discord (Panel in #ticket-erstellen, Fenster statt Formular), kein Gespräch, keine Rollen
  *
  * Weitere Arten lassen sich hier ergänzen (eigener Key, Stellen im Formularbaukasten).
  */
-export type KindKey = "team" | "partner" | "promo";
+export type KindKey = "team" | "partner" | "promo" | "support";
 
 export type ConfirmationKey = "voice" | "rules" | "unpaid" | "truth" | "privacy" | "parents";
 
@@ -108,6 +110,29 @@ Jannik schaut sich jede Anfrage persönlich an und meldet sich hier per DM oder 
 
 Bis bald – Jannik & das Team vom Treffpunkt`,
   },
+  support: {
+    key: "support",
+    label: "Ticket",
+    noun: "Support-Ticket",
+    interview: false,
+    teamFeatures: false,
+    confirmations: ["privacy"],
+    acceptedHint: "Erledigt! Wenn noch etwas ist, mach einfach ein neues Ticket auf.",
+    teaser: "Frage, Problem oder etwas zu melden? Mach ein Ticket auf – im Portal oder direkt in Discord in #ticket-erstellen.",
+    path: "/positionen/ticket",
+    applyLabel: "Ticket öffnen",
+    formIntro: "Dein",
+    plural: "Tickets",
+    confirmationTemplate: `Moin {name}! 👋
+
+  dein Ticket ist am {datum} bei uns angekommen.
+
+  **Ticket-ID:** {bewerbungs_id}
+
+  Das Team schaut es sich an und meldet sich hier per DM – {bearbeitungszeit}. Antworten kannst du direkt in Discord mit „Zurückschreiben“ oder im Portal.
+
+  Dein Team von Jannikjbi's Treffpunkt`,
+  },
 };
 
 export const KIND_KEYS = Object.keys(KINDS) as KindKey[];
@@ -118,7 +143,7 @@ export function kindOf(key: string | null | undefined): KindConfig {
 }
 
 /** Feste Stellen einzelner Arten (Art mit genau einer „Stelle“). */
-export const KIND_POSITION_SLUG: Partial<Record<KindKey, string>> = { partner: "partner-anfrage" };
+export const KIND_POSITION_SLUG: Partial<Record<KindKey, string>> = { partner: "partner-anfrage", support: "ticket" };
 
 /** Öffentliche Seite einer Stelle bzw. eines Antrags (Anträge liegen unter /antraege/<slug>). */
 export function positionHref(slug: string, kindKey: string | null | undefined): string {

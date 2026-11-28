@@ -4,8 +4,11 @@ import {
   CLAIM_COMMAND,
   OPEN_COMMAND,
   STATUS_COMMAND,
+  answerModal,
   cancelConfirmReply,
   ephemeral,
+  modalValue,
+  replyModal,
   type StatusButtonTarget,
   getDiscordPublicKey,
   normalizePublicId,
@@ -25,7 +28,7 @@ export const maxDuration = 10;
 
 interface Interaction {
   type: number;
-  data?: { custom_id?: string; name?: string; options?: { name: string; value: string | number | boolean }[]; components?: unknown[] };
+  data?: { custom_id?: string; name?: string; options?: { name: string; value: string | number | boolean }[]; components?: unknown[]; values?: string[] };
   member?: { roles: string[]; user: { id: string; username: string; global_name?: string | null; avatar?: string | null } };
   /** Bei Interaktionen außerhalb eines Servers (DM) */
   user?: { id: string };
@@ -74,8 +77,47 @@ export async function POST(req: Request) {
     return Response.json(ephemeral(await claimFromDiscord({ publicId }, team)));
   }
 
-  // 3 = Knopf
-  if (i.type !== 3 || !i.data?.custom_id) return Response.json(ephemeral("Diese Aktion kenne ich nicht."));
+  // Panel in #ticket-erstellen: Ticket direkt aus Discord, Überblick über eigene Anfragen
+  if ((i.type === 3 || i.type === 5) && i.data?.custom_id?.startsWith("jt:")) {
+    const panel = await import("@/lib/discord/ticket-panel");
+    const { TICKET_CATEGORIES, createTicketFromDiscord } = await import("@/lib/applications/ticket");
+    const who = i.member?.user ?? i.user;
+    if (!who) return Response.json(ephemeral("Das hat nicht geklappt."));
+    const cid = i.data.custom_id;
+    if (cid === panel.TICKET_BUTTON_ID) return Response.json(panel.categoryPicker(TICKET_CATEGORIES));
+    if (cid === panel.TICKET_CATEGORY_ID) {
+      const n = Number(i.data.values?.[0]);
+      if (!TICKET_CATEGORIES[n]) return Response.json(ephemeral("Unbekannte Kategorie."));
+      return Response.json(panel.ticketModal(n, TICKET_CATEGORIES[n]));
+    }
+    const n = panel.parseTicketModal(cid);
+    if (n !== null && i.type === 5) {
+      const u = who as { id: string; username?: string; global_name?: string | null; avatar?: string | null };
+      const r = await createTicketFromDiscord({
+        discord: { id: u.id, username: u.username ?? "unbekannt", globalName: u.global_name ?? null, avatar: u.avatar ?? null },
+        category: TICKET_CATEGORIES[n] ?? "",
+        subject: modalValue(i.data, "subject"),
+        details: modalValue(i.data, "details"),
+      });
+      if (!r.ok) return Response.json(ephemeral(`❌ ${r.error}`));
+      after(async () => { if (r.jobIds.length) await runOutbox({ ids: r.jobIds }).catch(() => {}); });
+      return Response.json(ephemeral(`✅ Dein Ticket **${r.publicId}** ist da! Das Team meldet sich per DM – dort kannst du mit „Zurückschreiben“ antworten.\nIm Portal: ${publicEnv.appUrl}/dashboard/${r.applicationId}`));
+    }
+    if (cid === panel.MINE_BUTTON_ID) {
+      const apps = await db.application.findMany({
+        where: { user: { discordId: who.id }, status: { in: ["SUBMITTED", "IN_REVIEW", "INTERVIEW"] } },
+        select: { id: true, publicId: true, status: true, position: { select: { title: true } } },
+        orderBy: { updatedAt: "desc" },
+        take: 10,
+      });
+      if (!apps.length) return Response.json(ephemeral("Du hast gerade nichts offen – kein Ticket, keine Bewerbung, kein Antrag. 🙌"));
+      return Response.json(ephemeral(`**Deine offenen Anfragen**\n${apps.map((a) => `• **${a.publicId}** – ${a.position.title} · ${STATUS_LABEL[a.status]} · <${publicEnv.appUrl}/dashboard/${a.id}>`).join("\n")}`));
+    }
+    return Response.json(ephemeral("Dieser Knopf ist veraltet."));
+  }
+
+  // 3 = Knopf, 5 = abgeschicktes Fenster (Modal)
+  if ((i.type !== 3 && i.type !== 5) || !i.data?.custom_id) return Response.json(ephemeral("Diese Aktion kenne ich nicht."));
   const action = parseCustomId(i.data.custom_id);
   if (!action) return Response.json(ephemeral("Dieser Knopf ist veraltet."));
 
@@ -96,12 +138,44 @@ export async function POST(req: Request) {
     return Response.json(ephemeral(r.ok ? `Erledigt – das Team weiß Bescheid. Einen neuen Termin findest du im Portal: ${publicEnv.appUrl}/dashboard/${action.applicationId}` : r.error));
   }
 
+  // Bewerber: „Zurückschreiben“ (Knopf in der DM) – nur die eigene Bewerbung
+  if (action.kind === "answer" || action.kind === "answerSubmit") {
+    const discordId = i.member?.user.id ?? i.user?.id;
+    if (!discordId) return Response.json(ephemeral("Das hat nicht geklappt."));
+    const link = `${publicEnv.appUrl}/dashboard/${action.applicationId}`;
+    if (action.kind === "answer") {
+      const { canAnswer } = await import("@/lib/applications/reply");
+      const app = await canAnswer(action.applicationId, discordId);
+      if (!app) return Response.json(ephemeral(`Auf diese Bewerbung kannst du gerade nicht antworten. Alles Weitere findest du im Portal: ${link}`));
+      return Response.json(answerModal(app.id, app.publicId));
+    }
+    const { postApplicantReply } = await import("@/lib/applications/reply");
+    const r = await postApplicantReply({ applicationId: action.applicationId, owner: { discordId }, body: modalValue(i.data, "body"), via: "discord" });
+    if (!r.ok) return Response.json(ephemeral(r.error));
+    after(async () => {
+      if (r.jobIds.length) await runOutbox({ ids: r.jobIds }).catch(() => {});
+      const { maybeAutoReply } = await import("@/lib/ai/autoreply");
+      await maybeAutoReply(r.messageId).catch((e) => console.error("[autoreply]", e));
+    });
+    return Response.json(ephemeral(`✅ Deine Antwort ist beim Team angekommen und steht im Portal: ${link}`));
+  }
+
   if (!i.member) return Response.json(ephemeral("Das geht nur auf dem Server."));
   const team = await teamContext(i.member);
   if (!team.ok) return Response.json(ephemeral(team.error));
   if (team.isJunior) return Response.json(ephemeral(JUNIOR_DENIED));
   if (action.kind === "claim") return Response.json(ephemeral(await claimFromDiscord({ id: action.applicationId }, team)));
   if (action.kind === "status") return Response.json(ephemeral(await statusFromDiscord(action.applicationId, action.to, team)));
+  if (action.kind === "reply") {
+    const app = await teamApp(action.applicationId, team);
+    if (typeof app === "string") return Response.json(ephemeral(app));
+    return Response.json(replyModal(app.id, app.publicId));
+  }
+  if (action.kind === "replySubmit") {
+    const app = await teamApp(action.applicationId, team);
+    if (typeof app === "string") return Response.json(ephemeral(app));
+    return Response.json(ephemeral(await replyFromDiscord(app, modalValue(i.data, "body"), team)));
+  }
   return Response.json(ephemeral("Unbekannte Aktion."));
 }
 
@@ -202,6 +276,19 @@ async function statusFromDiscord(applicationId: string, to: StatusButtonTarget, 
     const { jobIds } = await changeStatus({ applicationId: app.id, to, actorId: team.user.id });
     if (jobIds.length) after(() => runOutbox({ ids: jobIds }).catch(() => {}));
     return `✅ **${app.publicId}** ist jetzt „${STATUS_LABEL[to]}“. Denk an eine Nachricht an den Bewerber: ${link}?status=${to}#nachricht`;
+  } catch (e) {
+    return e instanceof Error ? e.message : "Hat nicht geklappt – versuch es im Portal.";
+  }
+}
+
+/** Antwort aus dem Discord-Fenster als persönliche Team-Nachricht (Portal + DM). */
+async function replyFromDiscord(app: { id: string; publicId: string | null }, body: string, team: Extract<TeamCtx, { ok: true }>): Promise<string> {
+  if (body.trim().length < 2) return "Die Nachricht ist leer.";
+  try {
+    const { sendTeamMessage } = await import("@/lib/team/service");
+    const { jobIds } = await sendTeamMessage({ applicationId: app.id, actor: actorOf(team), title: "Nachricht vom Nordverkehr-Team", body: body.slice(0, 2000), templateIds: [] });
+    if (jobIds.length) after(() => runOutbox({ ids: jobIds }).catch(() => {}));
+    return `✉️ Nachricht an **${app.publicId}** ist raus (Portal + DM). Verlauf: ${publicEnv.appUrl}/team/bewerbungen/${app.id}#nachricht`;
   } catch (e) {
     return e instanceof Error ? e.message : "Hat nicht geklappt – versuch es im Portal.";
   }

@@ -52,7 +52,7 @@ export async function getEligibility(userId: string, position: { id: string; sta
   });
 }
 
-async function nextPublicId(tx: Prisma.TransactionClient) {
+export async function nextPublicId(tx: Prisma.TransactionClient) {
   const year = new Date().getFullYear();
   const key = `publicId:${year}`;
   const row = await tx.counter.upsert({

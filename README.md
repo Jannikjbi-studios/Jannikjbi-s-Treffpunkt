@@ -45,6 +45,7 @@ Bewerber loggen sich mit Discord ein, füllen das Formular in Ruhe aus und verfo
 ### Direkt in Discord
 - Post pro neuer Bewerbung mit Knöpfen **Übernehmen**, **In Prüfung**, **Zum Gespräch**.
 - Stellenaufruf und Einzelaufrufe „Wir suchen …“ im Kanal, automatisch aktuell.
+- Bot-Log mit Knopf **Antworten** (Discord-Fenster → Nachricht an den Bewerber).
 - Befehle `/bewerbung` (Bewerber), `/offen` und `/claim` (Team).
 - Annahme-Automatik: Rollen der Stelle, Namens-Präfix, Willkommensgruß – beim Zurücknehmen wieder entfernt.
 
