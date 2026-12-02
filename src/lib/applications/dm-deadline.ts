@@ -1,7 +1,7 @@
 /**
  * DMs geschlossen → Hinweis mit Frist, danach automatische Absage.
  *
- * Kommt die Bestätigungs-DM nicht an (Discord 50007), legt der Bot in #bewerben (Stellen-Kanal) einen
+ * Kommt die Bestätigungs-DM nicht an (Discord 50007 bzw. 50278 „no mutual guilds“ – so antwortet Discord, wenn Server-DMs aus sind), legt der Bot in #bewerben (Stellen-Kanal) einen
  * privaten Thread an, holt den Bewerber dazu und erklärt, wie man DMs öffnet. Die Erwähnung im Thread
  * kommt auch bei geschlossenen DMs an; andere sehen nicht, wer sich beworben hat.
  *
