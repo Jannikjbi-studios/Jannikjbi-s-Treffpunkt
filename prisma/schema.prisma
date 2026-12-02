@@ -466,6 +466,7 @@ model Application {
   feedback        Feedback?
   interviewNotes  InterviewNote[]
   interviewChecks InterviewCheck[]
+  partnerSync     PartnerSync?
 
   @@index([publicId])
   @@index([status])
@@ -881,4 +882,25 @@ enum ClipStatus {
   READY
   NEEDS_CHANGES
   POSTED
+}
+
+/// Angenommene Partner-Anfrage → Eintrag beim CoreMind-Bot (Partnerliste, Stufe, Rolle). Siehe lib/partner/sync.ts.
+model PartnerSync {
+  applicationId String      @id
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  /// Stufe beim Bot: premium (👑 Ehrengast) | partner (🍻 Stammgast) | klein (🌱 Nachbar) | creator (🎬)
+  tier          String      @default("partner")
+  /// open (noch nicht angenommen) | pending (wird eingetragen) | done | failed | skipped (nichts einzutragen)
+  status        String      @default("open")
+  attempts      Int         @default(0)
+  nextAttemptAt DateTime?
+  lastError     String?
+  /// Ergebnis vom Bot: Server-ID und Name bzw. Creator-Name
+  guildId       String?
+  name          String?
+  syncedAt      DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status, nextAttemptAt])
 }

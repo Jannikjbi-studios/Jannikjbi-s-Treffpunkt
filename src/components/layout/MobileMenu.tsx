@@ -28,6 +28,7 @@ export function MobileMenu({ discordInvite }: Props) {
     { href: "/passt-zu-mir", label: "Welche Stelle passt?" },
     { href: "/gespraech", label: "So läuft das Gespräch" },
     { href: "/antraege", label: "Anträge" },
+    { href: "/stream-ideen", label: "Stream-Ideen" },
     { href: "/dashboard", label: "Meine Bewerbungen" },
     { href: "/ideen", label: "Ideen & Fehler" },
     { href: "/konto", label: "Konto & Daten" },

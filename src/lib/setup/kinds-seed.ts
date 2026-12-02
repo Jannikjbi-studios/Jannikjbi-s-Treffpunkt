@@ -26,6 +26,19 @@ export interface KindSeed {
   templates: { category: TemplateCategory; title: string; body: string }[];
 }
 
+/**
+ * Einladungslink für die Partnerliste: Nach der Zusage trägt der CoreMind-Bot den Server damit ein
+ * (Stufe, Ansprechpartner = Antragsteller, Rolle). Pflicht bei „Discord-Server“ (lib/applications/form.ts).
+ */
+export const PARTNER_INVITE_QUESTION: SeedSection["questions"][number] = {
+  key: "partner.invite",
+  label: "Dauerhafter Einladungslink zu eurem Discord-Server",
+  type: "URL",
+  required: false,
+  placeholder: "https://discord.gg/…",
+  helpText: "Nur bei Discord-Servern – dort Pflicht. Bitte eine Einladung ohne Ablaufdatum: Damit tragen wir euch nach der Zusage automatisch in unsere Partnerliste ein.",
+};
+
 /** Partner-Anfrage: Server, Creator oder Marken schlagen eine Zusammenarbeit vor. Startet geschlossen. */
 export const PARTNER_SEED: KindSeed = {
   type: { key: "partner", name: "Partner-Anfrage", description: "Kooperationen mit Jannikjbi's Treffpunkt" },
@@ -57,6 +70,7 @@ export const PARTNER_SEED: KindSeed = {
           { key: "partner.type", label: "Was seid ihr?", type: "SELECT", options: ["Discord-Server", "Streamer / Content Creator", "Marke / Unternehmen", "Sonstiges"] },
           { key: "partner.name", label: "Name des Servers, Kanals oder der Marke", type: "SHORT_TEXT", maxLength: 100 },
           { key: "partner.link", label: "Link (Einladung, Kanal oder Website)", type: "URL", placeholder: "https://…" },
+          PARTNER_INVITE_QUESTION,
           {
             key: "partner.size",
             label: "Wie groß seid ihr ungefähr? (Mitglieder bzw. Follower)",

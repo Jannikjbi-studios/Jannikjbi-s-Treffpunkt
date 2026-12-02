@@ -25,6 +25,13 @@ export const ADMIN_SECTIONS = [
       "Was der Bot morgens ans Team schickt (Team-Übersicht, Hinweis an die Leitung, persönliche Morgen-DM), wann er an Liegengebliebenes erinnert und wie sich das Portal in der Nachtruhe verhält: Der Bot antwortet Bewerbern, und du entscheidest pro Nachrichtenart, ob sie nachts sofort rausgeht oder bis morgens wartet. Wichtiges (Bot-Log, Infos, Nachrichten vom Team) geht standardmäßig immer sofort raus.",
   },
   {
+    key: "selbsthilfe",
+    label: "Selbsthilfe (FAQ)",
+    short: "Antworten, die vor dem Ticket vorgeschlagen werden.",
+    intro:
+      "Wer im Portal ein Support-Ticket schreibt, bekommt beim Tippen passende Antworten aus dieser Liste vorgeschlagen – vielleicht ist die Frage damit schon geklärt. Die Liste steht auch auf der Ticket-Seite unter „Häufige Fragen“. Vorgeschlagen wird nur, was hier steht: Frage und Suchwörter zählen beim Vergleich am meisten. Unten kannst du ausprobieren, was zu einem Text passen würde.",
+  },
+  {
     key: "ki",
     label: "KI",
     short: "Claude: Modelle, Budget, Einordnung, Punkte, Auto-Antwort.",

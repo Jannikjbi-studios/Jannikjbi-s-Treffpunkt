@@ -9,6 +9,8 @@ import { formatUsd, monthStart } from "@/lib/ai/config";
 import { daysAgo } from "@/lib/time";
 import { REJECTION_CATEGORIES, aggregateRejections } from "@/lib/applications/rejection";
 import { loadTeamActivity } from "@/lib/team/activity";
+import { loadKindStats } from "@/lib/team/kind-stats";
+import { KINDS, KIND_POSITION_SLUG } from "@/lib/kinds";
 
 export const metadata: Metadata = { title: "Statistiken" };
 
@@ -47,6 +49,9 @@ async function Stats({ searchParams }: Pick<PageProps<"/team/statistiken">, "sea
   const since = range.days ? daysAgo(range.days) : null;
   // Team-Aktivität nur für Admins (Leitung)
   const activity = access.isAdmin ? await loadTeamActivity(db, since) : null;
+  // Nach Art: offen, Antwortzeiten, Abschluss – „wer bearbeitet was“ nur für Admins (wie die Team-Aktivität)
+  const byKind = await loadKindStats(db, since, { withPeople: access.isAdmin });
+  const shownKinds = byKind.kinds.filter((k) => k.open || k.received);
 
   const [apps, positions, aiMonth, feedback] = await Promise.all([
     db.application.findMany({
@@ -141,6 +146,96 @@ async function Stats({ searchParams }: Pick<PageProps<"/team/statistiken">, "sea
         <Stat label="Ø Bearbeitung" value={fmtDays(processing)} hint="Eingang → Entscheidung" />
         <Stat label="Ø erste Sichtung" value={fmtDays(firstReview)} hint="Eingang → In Prüfung" />
       </div>
+
+      <section className="nv-card p-5" aria-labelledby="bykind">
+        <h2 id="bykind" className="font-semibold">
+          Offen & Antwortzeiten nach Art <HelpLink id="statistik-arten" className="ml-1" />
+        </h2>
+        <p className="text-sm text-muted mt-1">
+          „Offen“ ist der Stand jetzt, alles andere bezieht sich auf das, was im Zeitraum ({range.label}) eingegangen ist. Zeiten als Median – einzelne Ausreißer verzerren nicht.
+        </p>
+        {shownKinds.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">Im Zeitraum ist nichts eingegangen und nichts offen.</p>
+        ) : (
+          <div className="nv-scroll-x mt-4">
+            <table className="nv-table w-full text-sm min-w-[640px]">
+              <thead>
+                <tr>
+                  <th scope="col">Art</th>
+                  <th scope="col">Offen</th>
+                  <th scope="col" title="Offen und noch keine Nachricht vom Team">Ohne Antwort</th>
+                  <th scope="col">Ältestes offen</th>
+                  <th scope="col">Eingang</th>
+                  <th scope="col" title="Median: Eingang bis zur ersten Nachricht vom Team">Erste Antwort</th>
+                  <th scope="col" title="Median: Eingang bis angenommen/abgelehnt">Bis Abschluss</th>
+                  <th scope="col">Abgeschlossen</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shownKinds.map((k) => (
+                  <tr key={k.kind}>
+                    <td>
+                      <Link href={`/team/bewerbungen?${KIND_POSITION_SLUG[k.kind] ? `position=${KIND_POSITION_SLUG[k.kind]}&` : ""}status=SUBMITTED&status=IN_REVIEW&status=INTERVIEW`} className="nv-link">
+                        {KINDS[k.kind].plural}
+                      </Link>
+                    </td>
+                    <td className="tabular-nums">{k.open}</td>
+                    <td className={cn("tabular-nums", k.openNoReply > 0 && "text-[var(--tone-warn)]")}>{k.openNoReply}</td>
+                    <td>{fmtHours(k.oldestOpenHours)}</td>
+                    <td className="tabular-nums">{k.received}</td>
+                    <td>{fmtHours(k.firstReplyHours)}</td>
+                    <td>{fmtHours(k.closeHours)}</td>
+                    <td className="tabular-nums">{k.closed}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {byKind.people && (
+          <div className="mt-6">
+            <h3 className="text-sm font-medium">
+              Wer bearbeitet was <span className="text-xs font-normal text-muted">· nur für Admins sichtbar · {range.label}</span>
+            </h3>
+            {byKind.people.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">Im Zeitraum keine Antworten oder Abschlüsse.</p>
+            ) : (
+              <div className="nv-scroll-x mt-2">
+                <table className="nv-table w-full text-sm min-w-[640px]">
+                  <caption className="sr-only">Antworten und Abschlüsse pro Teammitglied und Art</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Teammitglied</th>
+                      {shownKinds.map((k) => (
+                        <th key={k.kind} scope="col" className="whitespace-nowrap" title="Antworten / Abschlüsse">
+                          {KINDS[k.kind].plural}
+                        </th>
+                      ))}
+                      <th scope="col">Gesamt</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {byKind.people.map((p) => (
+                      <tr key={p.userId}>
+                        <td>{p.name}</td>
+                        {shownKinds.map((k) => (
+                          <td key={k.kind} className="tabular-nums whitespace-nowrap">
+                            {p.byKind[k.kind].replies || p.byKind[k.kind].closed ? `${p.byKind[k.kind].replies} / ${p.byKind[k.kind].closed}` : "–"}
+                          </td>
+                        ))}
+                        <td className="tabular-nums whitespace-nowrap">
+                          {p.replies} / {p.closed}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-2 text-xs text-muted">Antworten / Abschlüsse (angenommen oder abgelehnt). Eine Orientierung, kein Ranking – Hilfe im Voice oder direkt in Discord taucht hier nicht auf.</p>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       <section className="nv-card p-5" aria-labelledby="weekly">
         <h2 id="weekly" className="font-semibold">Eingänge pro Woche</h2>

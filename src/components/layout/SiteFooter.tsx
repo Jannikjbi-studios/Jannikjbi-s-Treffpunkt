@@ -58,6 +58,7 @@ export function SiteFooter() {
             <p className="nv-mono mb-3">Mitmachen</p>
             <Link className={link} href="/antraege">Anträge</Link>
             <Link className={link} href="/partner">Partner-Anfrage</Link>
+            <Link className={link} href="/stream-ideen">Stream-Ideen</Link>
             <Link className={link} href="/ideen?art=idee">Idee einreichen</Link>
             <Link className={link} href="/ideen?art=feedback">Feedback geben</Link>
             <Link className={link} href="/ideen?art=fehler">Fehler melden</Link>

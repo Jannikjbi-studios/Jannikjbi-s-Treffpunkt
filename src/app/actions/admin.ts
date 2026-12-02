@@ -903,3 +903,23 @@ async function changelogRunResult(run: import("@/lib/discord/changelog-post").Ch
   if (waiting) parts.push(`${waiting} noch in Zustellung – in einer Minute nochmal drücken prüft es`);
   return { ok: true, data: { message: `${prefix}${parts.join(", ")}.` } };
 }
+
+// ─── Selbsthilfe-FAQ (Vorschläge vor dem Ticket) ──────────────
+
+/** Ganze FAQ-Liste speichern (Reihenfolge = Reihenfolge bei Gleichstand und auf /positionen/ticket). */
+export async function saveFaqAction(entries: unknown): Promise<ActionResult<{ count: number }>> {
+  const { user } = await requireAdmin();
+  const { faqListSchema } = await import("@/lib/support/faq");
+  const p = faqListSchema.safeParse(entries);
+  if (!p.success) {
+    const issue = p.error.issues[0];
+    const row = typeof issue?.path[0] === "number" ? ` (Eintrag ${issue.path[0] + 1})` : "";
+    return { ok: false, error: `${issue?.message ?? "Ungültige Eingabe"}${row}` };
+  }
+  if (new Set(p.data.map((e) => e.id)).size !== p.data.length) return { ok: false, error: "Doppelte Einträge." };
+  const { saveFaq } = await import("@/lib/support/faq-store");
+  const list = await saveFaq(db, p.data);
+  await audit("faq.update", { actorId: user.id, meta: { count: list.length } });
+  refresh();
+  return { ok: true, data: { count: list.length } };
+}

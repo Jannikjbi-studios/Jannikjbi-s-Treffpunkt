@@ -291,6 +291,12 @@ export const HELP: HelpSection[] = [
         text: "Ist „Rolle bei Annahme vergeben“ an, bekommt die Person die Rolle der Stelle plus die **zusätzlichen Rollen** aus den Einstellungen. Hat die Stelle ein **Namens-Präfix** (z. B. „[Support]“), steht es danach vor dem Server-Namen. Ist ein Kanal eingetragen, postet der Bot einen **Willkommensgruß**. Wird die Annahme zurückgenommen, nimmt der Bot Rollen und Präfix wieder weg.",
       },
       {
+        id: "partnerliste",
+        term: "Partner-Anfrage → Partnerliste",
+        short: "Bei der Zusage trägt der Bot den Partner automatisch in die Partnerliste ein.",
+        text: "Nimmst du eine **Partner-Anfrage** an, trägt der CoreMind-Bot („Jannikjbi's Treffpunkt System“) den Partner automatisch ein – wie `/partner hinzufuegen`: Server per **Einladungslink** aus der Anfrage, der Antragsteller wird **Ansprechpartner** und bekommt die Rolle der Stufe, der Server erscheint in 📃│partnerliste. Die **Stufe** wählst du auf der Detailseite im Kasten „Partnerliste“ (Vorschlag: unter 100 Mitglieder → 🌱 Nachbar, sonst 🍻 Stammgast); ändern geht auch später, der Bot zieht nach. Creator ohne Server landen als 🎬 Creator mit ihrem Kanal-Link. Ist der Bot kurz nicht erreichbar, versucht es das Portal mehrmals erneut; klappt es nicht, steht ein Hinweis im Bot-Log und du kannst „Jetzt eintragen“ drücken. Entfernen geht weiter nur in Discord mit `/partner entfernen`.",
+      },
+      {
         id: "freie-plaetze",
         term: "Freie Plätze",
         short: "Jede Annahme belegt einen Platz – bei 0 schließt die Stelle.",
@@ -363,6 +369,24 @@ export const HELP: HelpSection[] = [
         term: "Bewerbungsrunden",
         short: "Zeitraum mit Ziel – Eingänge, Annahmen und Dauer auf einen Blick.",
         text: "Unter **Bewerbungsrunden** legen Admins z. B. „Support-Runde Dezember, Ziel 3“ an. Gezählt werden alle Bewerbungen, die im Zeitraum eingegangen sind (ohne Testbewerbungen), mit Annahmen, Absagen, offenen und der Dauer bis zur Entscheidung.",
+      },
+      {
+        id: "statistik-arten",
+        term: "Statistik nach Art",
+        short: "Offene Bewerbungen, Anfragen, Anträge und Tickets mit Antwortzeiten.",
+        text: "Unter **Statistiken** steht oben pro Art, was **jetzt offen** ist, wie viel davon **noch keine Antwort** vom Team hat und seit wann das älteste wartet. Dazu für den gewählten Zeitraum: Eingänge, **erste Antwort** (Eingang bis zur ersten Nachricht vom Team) und **bis Abschluss** (Eingang bis angenommen/abgelehnt) – jeweils als Median. Admins sehen darunter **wer was bearbeitet**: Antworten und Abschlüsse pro Teammitglied und Art.",
+      },
+      {
+        id: "selbsthilfe",
+        term: "Selbsthilfe vor dem Ticket",
+        short: "Das Ticket-Formular schlägt passende Antworten aus der FAQ vor.",
+        text: "Wer im Portal ein **Support-Ticket** schreibt, sieht beim Tippen „Vielleicht hilft dir das schon“ mit passenden Einträgen aus der FAQ; auf der Ticket-Seite stehen sie unter „Häufige Fragen“. Vorgeschlagen wird nur, was im Admin-Bereich unter **Selbsthilfe (FAQ)** steht – nichts Erfundenes. Dort kannst du Einträge anlegen, sortieren und mit einem Beispieltext ausprobieren. Tickets aus Discord (#ticket-erstellen) zeigen keine Vorschläge.",
+      },
+      {
+        id: "stream-ideen",
+        term: "Stream-Ideen im Portal",
+        short: "/stream-ideen zeigt die Ideen aus Discord – Daumen zählen dort und hier gleich.",
+        text: "Unter **/stream-ideen** zeigt das Portal die Ideen aus dem Forum 🎬│stream-ideen mit Daumen und Status (meiste Daumen zuerst, „Kommt bald“, „Schon umgesetzt“). Mit Discord-Login kann man abstimmen – die Stimme landet beim Bot, also dieselbe wie der Knopf „Will ich sehen“ auf der Karte in Discord. Den **Status** setzt das Team weiter in Discord über die Auswahl unter der Karte.",
       },
       {
         id: "team-aktivitaet",

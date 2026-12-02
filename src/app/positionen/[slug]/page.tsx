@@ -12,6 +12,7 @@ import { effectiveMinAge } from "@/lib/applications/rules";
 import { NotifyToggle } from "@/components/NotifyToggle";
 import { DeadlineReminderToggle } from "@/components/DeadlineReminderToggle";
 import { PositionQa } from "@/components/PositionQa";
+import { FaqList } from "@/components/support/FaqList";
 import { deadlineLabel } from "@/lib/positions/deadline";
 import { db } from "@/lib/db";
 import { kindOf } from "@/lib/kinds";
@@ -69,6 +70,11 @@ async function PositionDetail({ params }: Pick<PageProps<"/positionen/[slug]">, 
               <ListCard icon={<ListChecks size={20} aria-hidden />} title={isTeam ? "Deine Aufgaben" : "So läuft's"} items={position.tasks} />
               <ListCard icon={<Target size={20} aria-hidden />} title="Was du mitbringst" items={position.requirements} />
             </div>
+            {kind.key === "support" && (
+              <Suspense fallback={null}>
+                <FaqList />
+              </Suspense>
+            )}
             {settings["ai.enabled"] && settings["ai.positionQaEnabled"] && (
               <Suspense fallback={null}>
                 <QaBox positionId={position.id} slug={position.slug} />

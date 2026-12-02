@@ -63,6 +63,8 @@ export type AuditAction =
   | "retention.cleanup"
   | "suggestion.update"
   | "suggestion.delete"
+  | "application.partner"
+  | "faq.update"
   | "data.import";
 
 export async function audit(
@@ -95,6 +97,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   "application.submit": "Bewerbung eingereicht",
   "application.withdraw": "Bewerbung zurückgezogen",
   "application.claim": "Bewerbung geclaimt",
+  "application.partner": "Partnerliste (Bot)",
+  "faq.update": "Selbsthilfe-FAQ geändert",
   "application.release": "Bewerbung freigegeben",
   "data.reset": "Alle Bewerbungen gelöscht",
   "data.test": "Testbewerbungen",

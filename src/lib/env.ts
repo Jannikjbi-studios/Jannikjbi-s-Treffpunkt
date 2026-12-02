@@ -35,6 +35,11 @@ const serverSchema = z.object({
 
   PUBLIC_ID_PREFIX: z.string().regex(/^[A-Z]{1,6}$/).default("JT"),
 
+  /** CoreMind-Bot (Partnerliste, Stream-Ideen): interne Schnittstelle im Docker-Netz, z. B. http://coremind-bot:8790 */
+  COREMIND_API_URL: z.string().url().optional(),
+  /** Geheimnis der Schnittstelle (= BOT_API_GEHEIMNIS beim Bot) */
+  COREMIND_API_SECRET: z.string().min(24).optional(),
+
   ANTHROPIC_API_KEY: z.string().optional(),
   AI_MODEL_DEFAULT: z.string().default("claude-sonnet-5-5"),
   AI_MODEL_FAST: z.string().default("claude-haiku-5-5"),

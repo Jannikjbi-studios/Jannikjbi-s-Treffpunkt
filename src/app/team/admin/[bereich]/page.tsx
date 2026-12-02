@@ -17,6 +17,7 @@ import { TEST_SCENARIOS } from "@/lib/setup/test-applications";
 import { RESET_CONFIRM_PHRASE, countApplications } from "@/lib/team/reset";
 import { formatDayTime } from "@/components/ui";
 import { isNight, nightEndsAt } from "@/lib/night";
+import { FaqManager } from "@/components/team/FaqManager";
 import { RoleAuditPanel } from "@/components/team/RoleAuditPanel";
 import { isOwner } from "@/lib/auth/owner";
 
@@ -64,7 +65,11 @@ async function Section({ params }: Pick<PageProps<"/team/admin/[bereich]">, "par
         <p className="nv-card p-4 text-sm text-muted">🔒 Die KI-Einstellungen (Budget, Modelle) können nur Owner und Co-Owner ändern – du siehst sie hier zur Info.</p>
       )}
       {/* Neu aufbauen, wenn ein Knopf oben eine Einstellung ändert – sonst würde „Speichern“ den alten Wert zurückschreiben */}
-      <SettingsForm key={String(props.settings["discord.claimButton"])} section={sec.key} {...props} />
+      {sec.key === "selbsthilfe" ? (
+        <FaqManager initial={await import("@/lib/support/faq-store").then((x) => x.loadFaq(db))} />
+      ) : (
+        <SettingsForm key={String(props.settings["discord.claimButton"])} section={sec.key} {...props} />
+      )}
       {sec.key === "daten" && <DataTools owner={owner} />}
     </div>
   );

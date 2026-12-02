@@ -28,6 +28,8 @@ import {
 import { checkGuildAction, saveDraft, submitApplicationAction } from "@/app/actions/application";
 import { QuestionField } from "@/components/apply/QuestionField";
 import type { UploadedFile } from "@/components/apply/FileUpload";
+import { SelfHelpSuggestions } from "@/components/support/SelfHelp";
+import type { FaqEntry } from "@/lib/support/faq";
 
 interface Props {
   position: { id: string; title: string; slug: string; kind: KindKey };
@@ -40,6 +42,8 @@ interface Props {
   /** Ist die Person auf dem Discord? Ohne Mitgliedschaft kein Absenden. */
   inGuild?: boolean;
   discordInvite?: string;
+  /** Support-Ticket: FAQ für „Vielleicht hilft dir das schon“ (Admin → Selbsthilfe) */
+  selfHelp?: FaqEntry[];
 }
 
 type Page =
@@ -60,7 +64,7 @@ function buildPages(sections: FormSectionDef[], collapsed: boolean): Page[] {
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: Date } | { kind: "error"; message: string };
 
-export function ApplicationForm({ position, sections, minAge, displayName, initial, initialUploads, inGuild = true, discordInvite }: Props) {
+export function ApplicationForm({ position, sections, minAge, displayName, initial, initialUploads, inGuild = true, discordInvite, selfHelp }: Props) {
   const router = useRouter();
   const [onDiscord, setOnDiscord] = useState(inGuild);
   const [guildChecking, startGuildCheck] = useTransition();
@@ -469,6 +473,17 @@ export function ApplicationForm({ position, sections, minAge, displayName, initi
                     </div>
                   ))}
                 </div>
+                {selfHelp && selfHelp.length > 0 && (
+                  <div className="mt-8">
+                    <SelfHelpSuggestions
+                      entries={selfHelp}
+                      text={section.questions
+                        .filter((q) => q.type === "SHORT_TEXT" || q.type === "LONG_TEXT")
+                        .map((q) => (typeof data[q.id] === "string" ? (data[q.id] as string) : ""))
+                        .join(" ")}
+                    />
+                  </div>
+                )}
               </div>
             )}
 

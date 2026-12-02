@@ -40,6 +40,7 @@ import { canSeePosition, viewerOf } from "@/lib/team/visibility";
 import { RatingPanel } from "@/components/team/RatingPanel";
 import { OnboardingPanel } from "@/components/team/OnboardingPanel";
 import { MuteControl } from "@/components/team/MuteControl";
+import { PartnerSyncPanel } from "@/components/team/PartnerSyncPanel";
 import { ProbationPanel } from "@/components/team/ProbationPanel";
 import { MENTOR_FEEDBACK_DAYS, readMentorFeedback } from "@/lib/team/probation";
 import { onboardingItems, readOnboarding } from "@/lib/team/onboarding";
@@ -165,6 +166,8 @@ async function Detail({ params, searchParams }: PageProps<"/team/bewerbungen/[id
   // Phase 2 (Gespräch) erst ab X Sternen Team-Schnitt
   const interviewBlock = kindOf(app.position.type.key).interview && ["SUBMITTED", "IN_REVIEW"].includes(app.status) ? interviewBlockText(ratingSummary.overall, settings["interview.minStars"], formatScore) : null;
   const kind = kindOf(app.position.type.key);
+  // Partner-Anfrage: Eintrag in die Partnerliste beim CoreMind-Bot
+  const partnerPanel = kind.key === "partner" ? await import("@/lib/partner/sync").then((x) => x.loadPartnerPanel(db, app.id)).catch(() => null) : null;
   const statusTargets = allowedTeamTargets(app.status, { interview: kind.interview }).filter((s) => !(s === "INTERVIEW" && interviewBlock));
   // Noch keine KI-Punkte? Dann jetzt im Hintergrund nachholen (einmal, gesperrt gegen Doppelaufrufe)
   const wantsAutoScore = aiEnabled && settings["ai.autoScoreEnabled"] && app.status !== "WITHDRAWN" && !readAiRating(app.aiRating) && aiScoreAllowed(app);
@@ -688,6 +691,15 @@ async function Detail({ params, searchParams }: PageProps<"/team/bewerbungen/[id
                 feedback={readMentorFeedback(app.mentorFeedback)}
                 feedbackDue={!!app.decidedAt && nowMs() - app.decidedAt.getTime() >= MENTOR_FEEDBACK_DAYS * 86_400_000}
               />
+            </div>
+          )}
+
+          {partnerPanel && (
+            <div className="nv-card p-5">
+              <p className="nv-mono mb-3 flex items-center justify-between gap-2">
+                Partnerliste (Discord) <HelpLink id="partnerliste" label="Was ist das?" />
+              </p>
+              <PartnerSyncPanel applicationId={app.id} accepted={app.status === "ACCEPTED"} data={partnerPanel} />
             </div>
           )}
 

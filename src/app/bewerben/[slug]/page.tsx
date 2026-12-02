@@ -264,6 +264,7 @@ async function Apply({
           fromProfile: !!profile && generalComplete(sections, data),
         }}
         initialUploads={Object.fromEntries(uploads.map((u) => [u.id, u]))}
+        selfHelp={kindOf(position.type.key).key === "support" ? await import("@/lib/support/faq-store").then((x) => x.loadFaq(db)).catch(() => []) : undefined}
         inGuild={inGuild}
         discordInvite={publicEnv.discordInvite}
       />

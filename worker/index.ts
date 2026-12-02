@@ -8,6 +8,8 @@
  *  3. Löschfristen: entfernt Daten automatisch nach den eingestellten Fristen.
  *  5. Sprachkanäle: Bewerber im Gesprächskanal (Beginn/Ende fürs Protokoll, „Nicht
  *     erschienen?“) und im Warteraum (DM an den Betreuer) – siehe lib/team/voice.ts.
+ *  6. Partnerliste: angenommene Partner-Anfragen beim CoreMind-Bot eintragen, falls es
+ *     direkt nach der Annahme nicht geklappt hat (lib/partner/sync.ts).
  *  4. Online-Status: Solange der Worker läuft, ist der Bot in Discord „online“
  *     und zeigt die Zahl offener Bewerbungen (ohne Worker: offline – Vercel
  *     kann keine dauerhafte Gateway-Verbindung halten).
@@ -22,6 +24,7 @@ import { runRetention } from "@/lib/retention";
 import { ACTIVE_STATUSES } from "@/lib/applications/status";
 import { handleVoiceState } from "@/lib/team/voice";
 import { beat } from "@/lib/team/alerts";
+import { runDuePartnerSyncs } from "@/lib/partner/sync";
 
 const OUTBOX_INTERVAL_MS = 15_000;
 const RETENTION_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -105,6 +108,20 @@ async function outboxTick() {
   }
 }
 
+let partnerRunning = false;
+async function partnerTick() {
+  if (partnerRunning) return;
+  partnerRunning = true;
+  try {
+    const n = await runDuePartnerSyncs(db);
+    if (n) log(`Partnerliste: ${n} Eintrag/Einträge verarbeitet`);
+  } catch (e) {
+    console.error("[worker] Partnerliste-Fehler", e);
+  } finally {
+    partnerRunning = false;
+  }
+}
+
 async function retentionTick() {
   try {
     const r = await runRetention();
@@ -124,11 +141,13 @@ async function main() {
   void retentionTick();
   const t1 = setInterval(outboxTick, OUTBOX_INTERVAL_MS);
   const t2 = setInterval(retentionTick, RETENTION_INTERVAL_MS);
+  const t3 = setInterval(partnerTick, 60_000);
 
   const shutdown = async (signal: string) => {
     log(`${signal} – fahre herunter`);
     clearInterval(t1);
     clearInterval(t2);
+    clearInterval(t3);
     await client?.destroy().catch(() => {});
     await db.$disconnect().catch(() => {});
     process.exit(0);

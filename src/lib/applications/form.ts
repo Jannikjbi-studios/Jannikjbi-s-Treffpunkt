@@ -7,6 +7,7 @@ import { PARENTAL_CONSENT_AGE, kindOf, type ConfirmationKey, type KindKey } from
 export type { ConfirmationKey };
 import type { QuestionType } from "@prisma/client";
 import { RULES_URL } from "@/lib/public-urls";
+import { PARTNER_KEYS, PARTNER_TYPE_SERVER, inviteCode } from "@/lib/partner/invite";
 
 export interface FormQuestion {
   id: string;
@@ -111,6 +112,8 @@ export function validateAnswer(q: FormQuestion, value: AnswerValue | undefined):
       const parsed = z.url({ protocol: /^https?$/ }).safeParse(value.trim());
       if (!parsed.success) return "Bitte einen gültigen Link (https://…) angeben.";
       if (value.length > (q.maxLength ?? 500)) return "Der Link ist zu lang.";
+      // Partner-Anfrage: Einladung für die Partnerliste (der Bot trägt den Server damit ein)
+      if (q.key === PARTNER_KEYS.invite && !inviteCode(value)) return "Bitte einen Discord-Einladungslink angeben (https://discord.gg/…).";
       return null;
     }
     case "FILE": {
@@ -126,6 +129,14 @@ export function validateSection(section: FormSectionDef, answers: AnswerMap): Re
   for (const q of section.questions) {
     const err = validateAnswer(q, answers[q.id]);
     if (err) errors[q.id] = err;
+  }
+  // Partner-Anfrage: Discord-Server brauchen einen Einladungslink (eigenes Feld oder als allgemeiner Link)
+  const byKey = (k: string) => section.questions.find((q) => q.key === k);
+  const typeQ = byKey(PARTNER_KEYS.type);
+  const inviteQ = byKey(PARTNER_KEYS.invite);
+  const linkQ = byKey(PARTNER_KEYS.link);
+  if (typeQ && inviteQ && !errors[inviteQ.id] && answers[typeQ.id] === PARTNER_TYPE_SERVER && isEmpty(answers[inviteQ.id]) && !(linkQ && inviteCode(answers[linkQ.id]))) {
+    errors[inviteQ.id] = "Für Discord-Server brauchen wir einen dauerhaften Einladungslink – damit tragen wir euch in die Partnerliste ein.";
   }
   return errors;
 }

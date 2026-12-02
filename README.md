@@ -121,6 +121,7 @@ Vorlage: [`.env.example`](.env.example). Die wichtigsten:
 | `DISCORD_TEAM_BAN_ROLE_ID` | 🚷 Team-Sperre – vergibt der Bot bei einer Sperre im Portal (ohne Angabe sucht er sie per Name) |
 | `DISCORD_CONTENT_ROLE_ID` | Wer ins Content-Board (`/content`) darf, zusätzlich zum Team (Standard: 🎬 Content-Team, ✂️ Cutter, 📱 Social-Media, 🎨 Designer) |
 | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Optional: „Jannik ist live“ auf der Startseite (Twitch-App unter dev.twitch.tv). Ohne Angabe keine Anzeige |
+| `COREMIND_API_URL`, `COREMIND_API_SECRET` | Optional: Schnittstelle zum CoreMind-Bot (nur im Docker-Netz) – angenommene Partner-Anfragen landen automatisch in der Partnerliste, `/stream-ideen` zeigt die Ideen aus Discord und stimmt mit ab |
 | `ANTHROPIC_API_KEY` | KI (optional, kostenpflichtig – siehe [5. KI](#5-ki-optional)) |
 | `PUBLIC_ID_PREFIX` | Präfix der Bewerbungs-IDs (Standard `JT` → `JT-2026-0001`) |
 | `DISCORD_*_CHANNEL_ID` | Kanäle (Bewerbungen, Bot-Log, Teamchat, Leitung, Stellenaufruf, Willkommen, Changelog, Content …) – siehe `.env.example` |

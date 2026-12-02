@@ -152,6 +152,17 @@ export async function changeStatus(opts: {
     const { takeSeat, returnSeat } = await import("@/lib/positions/schedule");
     await (opts.to === "ACCEPTED" ? takeSeat(db, app.id, app.positionId) : returnSeat(db, app.id, app.positionId)).catch((e) => console.error("[seats]", e));
   }
+  // Partner-Anfrage angenommen → beim CoreMind-Bot in die Partnerliste (Stufe, Ansprechpartner, Rolle)
+  if (kind.key === "partner" && opts.to === "ACCEPTED" && !app.isTest) {
+    const { queuePartnerSync, runPartnerSync } = await import("@/lib/partner/sync");
+    await queuePartnerSync(db, app.id).catch((e) => console.error("[partner-sync]", e));
+    try {
+      const { after } = await import("next/server");
+      after(() => runPartnerSync(db, app.id).catch((e) => console.error("[partner-sync]", e)));
+    } catch {
+      // außerhalb einer Anfrage (z. B. Skript): der Worker holt es nach
+    }
+  }
   // Termin-Abgleich (Discord-Event, Erinnerung an den Betreuer) – nur wenn ein Gespräch beteiligt ist
   if (app.status === "INTERVIEW" || opts.to === "INTERVIEW" || app.interviewAt || app.discordEventId || app.teamReminderJobId) {
     const { syncInterviewLater } = await import("@/lib/team/interview-sync");

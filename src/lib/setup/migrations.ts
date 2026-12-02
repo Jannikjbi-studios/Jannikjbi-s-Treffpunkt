@@ -538,7 +538,29 @@ const MIGRATIONS: { id: string; run: (db: PrismaClient, opts: Options) => Promis
       return (await db.position.updateMany({ where: { slug: "werbe-antrag", type: { key: "promo" } }, data: { slug: "werbung" } })).count;
     },
   },
+  // Partner-Anfrage: eigene Frage nach dem dauerhaften Einladungslink (für den Eintrag in die Partnerliste)
+  { id: "2026-12-partner-einladung", run: (db, o) => (o.dryRun ? Promise.resolve(0) : addPartnerInviteQuestion(db)) },
+  // Selbsthilfe vor dem Ticket: Start-FAQ aus Texten, die schon im Portal stehen (nur, wenn noch keine FAQ gepflegt ist)
+  {
+    id: "2026-12-support-faq",
+    run: async (db, o) => (o.dryRun ? 0 : (await import("@/lib/support/faq-store")).seedFaq(db)),
+  },
 ];
+
+/** Frage „partner.invite“ direkt hinter „partner.link“ einfügen (Reihenfolge der folgenden Fragen rückt nach). */
+async function addPartnerInviteQuestion(db: PrismaClient) {
+  if (await db.question.findUnique({ where: { key: "partner.invite" }, select: { id: true } })) return 0;
+  const link = await db.question.findUnique({ where: { key: "partner.link" }, select: { sectionId: true, sortOrder: true } });
+  if (!link) return 0;
+  const { PARTNER_INVITE_QUESTION: q } = await import("@/lib/setup/kinds-seed");
+  await db.$transaction([
+    db.question.updateMany({ where: { sectionId: link.sectionId, sortOrder: { gt: link.sortOrder } }, data: { sortOrder: { increment: 1 } } }),
+    db.question.create({
+      data: { key: q.key, sectionId: link.sectionId, label: q.label, type: q.type, required: q.required ?? true, helpText: q.helpText, placeholder: q.placeholder, options: [], sortOrder: link.sortOrder + 1 },
+    }),
+  ]);
+  return 1;
+}
 
 /** Bausteine der Anträge: „Antrag“ → „Anfrage“ (Titel, alter Text, neuer Text). */
 const SPONSORING_TEMPLATE_TEXTS: [string, string, string][] = [

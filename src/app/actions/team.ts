@@ -1119,3 +1119,61 @@ export async function mentorFeedbackAction(applicationId: string, rating: "good"
   refresh();
   return { ok: true };
 }
+
+// ─── Partnerliste (CoreMind-Bot) ──────────────────────────────
+
+/** Stufe für den Eintrag in die Partnerliste wählen. Ist der Partner schon eingetragen, wird beim Bot nachgezogen. */
+export async function setPartnerTierAction(applicationId: string, tier: string): Promise<ActionResult> {
+  const { user, access } = await requireTeam();
+  {
+    const j = await juniorDenied(user, access);
+    if (j) return j;
+  }
+  const { isPartnerTier } = await import("@/lib/coremind");
+  if (!isPartnerTier(tier)) return { ok: false, error: "Unbekannte Stufe." };
+  {
+    const denied = await guardApp(user, access, applicationId);
+    if (denied) return denied;
+  }
+  try {
+    const { setPartnerTier, queuePartnerSync, runPartnerSync } = await import("@/lib/partner/sync");
+    const row = await setPartnerTier(db, applicationId, tier);
+    if (!row) return { ok: false, error: "Das geht nur bei Partner-Anfragen." };
+    await audit("application.partner", { actorId: user.id, targetType: "application", targetId: applicationId, meta: { tier } });
+    if (row.status === "done" || row.status === "failed" || row.status === "skipped") {
+      await queuePartnerSync(db, applicationId);
+      await runPartnerSync(db, applicationId);
+    }
+    refresh();
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Angenommene Partner-Anfrage jetzt (erneut) beim Bot eintragen. */
+export async function syncPartnerAction(applicationId: string): Promise<ActionResult<{ status: string; error: string | null }>> {
+  const { user, access } = await requireTeam();
+  {
+    const j = await juniorDenied(user, access);
+    if (j) return j;
+  }
+  {
+    const denied = await guardApp(user, access, applicationId);
+    if (denied) return denied;
+  }
+  const app = await db.application.findUnique({ where: { id: applicationId }, select: { status: true } });
+  if (app?.status !== "ACCEPTED") return { ok: false, error: "Eingetragen wird erst nach der Zusage." };
+  if (!(await rateLimit(`partner-sync:${user.id}`, 10, 600)).ok) return { ok: false, error: "Zu viele Versuche – kurz warten." };
+  try {
+    const { queuePartnerSync, runPartnerSync } = await import("@/lib/partner/sync");
+    await queuePartnerSync(db, applicationId);
+    await runPartnerSync(db, applicationId);
+    await audit("application.partner", { actorId: user.id, targetType: "application", targetId: applicationId, meta: { sync: true } });
+    const row = await db.partnerSync.findUnique({ where: { applicationId }, select: { status: true, lastError: true } });
+    refresh();
+    return { ok: true, data: { status: row?.status ?? "open", error: row?.lastError ?? null } };
+  } catch (err) {
+    return fail(err);
+  }
+}

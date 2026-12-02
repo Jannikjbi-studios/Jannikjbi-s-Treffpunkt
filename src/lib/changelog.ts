@@ -85,6 +85,19 @@ export const versionLabel = (e: Pick<ChangelogEntry, "version">) => `Version ${e
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "v1.2",
+    version: "1.2",
+    date: "2026-12-02",
+    title: "Stream-Ideen, Partnerliste und Hilfe vor dem Ticket",
+    items: [
+      { kind: "neu", text: "**Stream-Ideen** – unter /stream-ideen stehen die Ideen aus dem Forum 🎬│stream-ideen mit Daumen und Status. Mit Discord-Login abstimmen: Deine Stimme zählt hier und auf der Karte in Discord gleich." },
+      { kind: "neu", text: "**Partnerliste automatisch** – wird eine Partner-Anfrage angenommen, trägt der Bot den Server mit Stufe in 📃│partnerliste ein, und der Antragsteller bekommt als Ansprechpartner die passende Rolle. Creator landen mit ihrem Kanal-Link in der Liste." },
+      { kind: "neu", text: "**Einladungslink in der Partner-Anfrage** – Discord-Server geben jetzt einen dauerhaften Einladungslink an; damit klappt der Eintrag in die Partnerliste." },
+      { kind: "neu", text: "**Erst mal selbst nachschauen** – beim Schreiben eines Tickets schlägt das Portal passende Antworten aus den häufigen Fragen vor; auf der Ticket-Seite stehen sie gesammelt. Das Team pflegt die Liste im Admin-Bereich unter „Selbsthilfe (FAQ)“." },
+      { kind: "neu", text: "**Statistik nach Art** – für das Team: offene Bewerbungen, Partner-Anfragen, Anträge und Tickets, wie viele noch auf eine Antwort warten, wie schnell die erste Antwort kommt und wie lange es bis zum Abschluss dauert. Admins sehen zusätzlich, wer was bearbeitet." },
+    ],
+  },
+  {
     id: "v1.1",
     version: "1.1",
     date: "2026-11-28",
