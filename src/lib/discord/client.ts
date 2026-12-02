@@ -116,6 +116,12 @@ export interface DiscordApi {
   startThread(channelId: string, messageId: string, name: string, autoArchiveMinutes?: 60 | 1440 | 4320 | 10080): Promise<string>;
   /** Thread archivieren (bleibt lesbar, eine neue Nachricht holt ihn zurück). */
   archiveThread(threadId: string): Promise<void>;
+  /** Privaten Thread (ohne Startnachricht) anlegen – nur eingeladene Mitglieder und Leute mit „Threads verwalten“ sehen ihn. */
+  createPrivateThread?(channelId: string, name: string, autoArchiveMinutes?: 60 | 1440 | 4320 | 10080): Promise<string>;
+  /** Person zu einem Thread hinzufügen. */
+  addThreadMember?(threadId: string, userId: string): Promise<void>;
+  /** Thread archivieren und sperren (nur noch lesbar). Gelöschte Threads sind kein Fehler. */
+  closeThread?(threadId: string): Promise<void>;
 }
 
 export interface GuildEventInput {
@@ -284,6 +290,32 @@ export function createDiscordApi(token: string, opts: { timeoutMs?: number } = {
         return ch.id;
       } catch (err) {
         throw classifyDiscordError(err);
+      }
+    },
+    async createPrivateThread(channelId, name, autoArchiveMinutes = 1440) {
+      try {
+        const ch = (await rest.post(Routes.threads(channelId), {
+          body: { name: name.slice(0, 100), type: 12, invitable: false, auto_archive_duration: autoArchiveMinutes },
+        })) as APIChannel;
+        return ch.id;
+      } catch (err) {
+        throw classifyDiscordError(err);
+      }
+    },
+    async addThreadMember(threadId, userId) {
+      try {
+        await rest.put(Routes.threadMembers(threadId, userId));
+      } catch (err) {
+        throw classifyDiscordError(err);
+      }
+    },
+    async closeThread(threadId) {
+      try {
+        await rest.patch(Routes.channel(threadId), { body: { archived: true, locked: true } });
+      } catch (err) {
+        const e = classifyDiscordError(err);
+        if (e.kind === "not_found") return;
+        throw e;
       }
     },
     async archiveThread(threadId) {

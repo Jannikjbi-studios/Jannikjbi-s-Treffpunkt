@@ -84,6 +84,10 @@ export async function POST(req: Request) {
     const who = i.member?.user ?? i.user;
     if (!who) return Response.json(ephemeral("Das hat nicht geklappt."));
     const cid = i.data.custom_id;
+    // Hinweis „DMs öffnen“ (privater Thread in #bewerben): sofort prüfen – nur die eigene Bewerbung
+    const { parseDmCheckId, checkDmNow } = await import("@/lib/applications/dm-deadline");
+    const dmCheck = parseDmCheckId(cid);
+    if (dmCheck) return Response.json(ephemeral(await checkDmNow(db, dmCheck, { discordId: who.id }, { later: (fn) => after(fn) })));
     if (cid === panel.TICKET_BUTTON_ID) return Response.json(panel.categoryPicker(TICKET_CATEGORIES));
     if (cid === panel.TICKET_CATEGORY_ID) {
       const n = Number(i.data.values?.[0]);

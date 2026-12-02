@@ -64,6 +64,7 @@ export type AuditAction =
   | "suggestion.update"
   | "suggestion.delete"
   | "application.partner"
+  | "application.dmnotice"
   | "faq.update"
   | "data.import";
 
@@ -98,6 +99,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "application.withdraw": "Bewerbung zurückgezogen",
   "application.claim": "Bewerbung geclaimt",
   "application.partner": "Partnerliste (Bot)",
+  "application.dmnotice": "Hinweis „DMs öffnen“ ausgelöst",
   "faq.update": "Selbsthilfe-FAQ geändert",
   "application.release": "Bewerbung freigegeben",
   "data.reset": "Alle Bewerbungen gelöscht",

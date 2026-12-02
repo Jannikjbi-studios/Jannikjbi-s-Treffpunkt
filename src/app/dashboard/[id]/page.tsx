@@ -35,6 +35,7 @@ import { getSettings } from "@/lib/settings";
 import { AMENDABLE_TYPES, canAmend, getQueueInfo, queueText } from "@/lib/applications/queue";
 import { AmendForm } from "@/components/dashboard/AmendForm";
 import { AwayForm } from "@/components/AwayForm";
+import { DmCheckButton } from "@/components/dashboard/DmCheckButton";
 import { setApplicantAwayAction } from "@/app/actions/application";
 import { isNight } from "@/lib/night";
 import type { ApplicationStatus } from "@prisma/client";
@@ -138,7 +139,16 @@ async function Detail({ params, searchParams }: PageProps<"/dashboard/[id]">) {
         </Notice>
       )}
 
-      {dmIssue && (
+      {app.dmDeadlineAt && (
+        <Notice tone="danger" icon={DiscordLogo} title="Bitte mach deine Discord-DMs auf!">
+          Wir erreichen dich nicht per Direktnachricht. Über DMs läuft alles zu deiner Bewerbung – Rückfragen, Gesprächstermin, Entscheidung. Sind
+          deine DMs bis <strong>{formatDayTime(app.dmDeadlineAt)}</strong> nicht offen, wird die Bewerbung automatisch abgelehnt (danach kannst du dich
+          direkt neu bewerben). So geht&apos;s: Rechtsklick auf den Treffpunkt-Server → Privatsphäre-Einstellungen → „Direktnachrichten“ einschalten.
+          Auf Discord findest du dazu auch einen privaten Thread in #bewerben.
+          <DmCheckButton applicationId={app.id} />
+        </Notice>
+      )}
+      {dmIssue && !app.dmDeadlineAt && (
         <Notice tone="warn" icon={DiscordLogo} title="Wir konnten dir keine Discord-DM schicken.">
           Wahrscheinlich hast du Direktnachrichten von Servermitgliedern deaktiviert oder bist nicht auf unserem Discord.
           Kein Problem – alle Nachrichten findest du auch hier. Damit du nichts verpasst: Discord → Servereinstellungen →

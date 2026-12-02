@@ -322,6 +322,11 @@ export const HELP: HelpSection[] = [
         term: "Bestätigungs-DM",
         text: "Geht direkt nach dem Absenden an den Bewerber. Hat er DMs zu, erscheint oben in der Bewerbung „Bestätigungs-DM konnte nicht zugestellt werden“ – er sieht alles trotzdem im Portal.",
       },
+      {
+        id: "dm-frist",
+        term: "DM-Frist (DMs geschlossen)",
+        text: "Kommt die Bestätigungs-DM nicht an, weil der Bewerber DMs zu hat, legt der Bot in #bewerben einen **privaten Thread** an (nur Bewerber und Team sehen ihn), erwähnt ihn dort und erklärt, wie man DMs öffnet. Ab dann läuft eine Frist (Standard 2 Stunden, Admin → Bewerbungen; 0 = aus). Alle paar Minuten versucht der Bot eine kurze DM – klappt sie, ist alles gut und liegengebliebene DMs gehen raus. Mit „DMs sind offen – jetzt prüfen“ (Thread oder Portal) geht es sofort. Sind die DMs bei Fristende noch zu, wird die Bewerbung **automatisch abgelehnt** (Grund „DMs geschlossen“, **ohne Sperrfrist** – nach dem Öffnen kann man sich direkt neu bewerben). Wer schon im Gespräch ist, wird nicht automatisch abgelehnt. Scheitert später eine andere DM, kann das Team den Hinweis auf der Bewerbung **einmal** von Hand auslösen. Gilt für Bewerbungen, Partner-Anfragen und Anträge, nicht für Tickets.",
+      },
     ],
   },
   {

@@ -1177,3 +1177,27 @@ export async function syncPartnerAction(applicationId: string): Promise<ActionRe
     return fail(err);
   }
 }
+
+/** Hinweis „DMs öffnen“ (privater Thread in #bewerben) mit Frist – pro Bewerbung einmal von Hand. */
+export async function sendDmNoticeAction(applicationId: string): Promise<ActionResult<{ deadline: string }>> {
+  const { user, access } = await requireTeam();
+  {
+    const j = await juniorDenied(user, access);
+    if (j) return j;
+  }
+  {
+    const denied = await guardApp(user, access, applicationId);
+    if (denied) return denied;
+  }
+  if (!(await rateLimit(`dm-notice:${user.id}`, 10, 600)).ok) return { ok: false, error: "Zu viele Versuche – kurz warten." };
+  try {
+    const { startDmNotice } = await import("@/lib/applications/dm-deadline");
+    const r = await startDmNotice(db, applicationId, { mode: "manual", actorId: user.id, actorName: user.globalName || user.username });
+    if (!r.ok) return r;
+    await audit("application.dmnotice", { actorId: user.id, targetType: "application", targetId: applicationId, meta: { deadline: r.deadline.toISOString() } });
+    refresh();
+    return { ok: true, data: { deadline: r.deadline.toISOString() } };
+  } catch (err) {
+    return fail(err);
+  }
+}
