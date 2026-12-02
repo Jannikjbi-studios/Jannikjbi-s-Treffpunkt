@@ -39,8 +39,20 @@ export function parseDmCheckId(customId: string): string | null {
 
 const unix = (d: Date) => Math.floor(d.getTime() / 1000);
 
+/** Link „App zu meinen Apps hinzufügen“ – danach kommen Bot-DMs auch bei geschlossenen Server-DMs an. */
+export const appInstallUrl = (clientId: string | null | undefined) =>
+  clientId && /^\d{15,25}$/.test(clientId) ? `https://discord.com/oauth2/authorize?client_id=${clientId}&integration_type=1&scope=applications.commands` : null;
+
 /** Hinweis im privaten Thread (rein, für Tests). */
-export function dmNoticeMessage(p: { discordId: string; publicId: string | null; position: string; deadline: Date; appUrl: string; applicationId: string }): RESTPostAPIChannelMessageJSONBody {
+export function dmNoticeMessage(p: {
+  discordId: string;
+  publicId: string | null;
+  position: string;
+  deadline: Date;
+  appUrl: string;
+  applicationId: string;
+  installUrl?: string | null;
+}): RESTPostAPIChannelMessageJSONBody {
   const t = unix(p.deadline);
   return {
     content: [
@@ -50,6 +62,7 @@ export function dmNoticeMessage(p: { discordId: string; publicId: string | null;
       "**So machst du deine DMs auf**",
       "• PC: Rechtsklick auf den Treffpunkt-Server → **Privatsphäre-Einstellungen** → **Direktnachrichten** einschalten",
       "• Handy: Servername antippen → **Mehr** (⋯) → **Privatsphäre-Einstellungen** → **Direktnachrichten** einschalten",
+      ...(p.installUrl ? ["• Oder ohne Einstellungen: unsere App mit „**App hinzufügen**“ zu deinen Apps hinzufügen – dann kommen unsere DMs immer an"] : []),
       "",
       `⏰ Sind deine DMs bis **<t:${t}:t>** (<t:${t}:R>) nicht offen, wird die Bewerbung automatisch abgelehnt. Danach kannst du dich aber direkt neu bewerben.`,
       "Wenn du sie aufgemacht hast, drück einfach auf den Knopf. 👇",
@@ -60,6 +73,7 @@ export function dmNoticeMessage(p: { discordId: string; publicId: string | null;
         type: 1,
         components: [
           { type: 2, style: 3, label: "DMs sind offen – jetzt prüfen", emoji: { name: "✅" }, custom_id: dmCheckCustomId(p.applicationId) },
+          ...(p.installUrl ? [{ type: 2, style: 5, label: "App hinzufügen", emoji: { name: "📲" }, url: p.installUrl }] : []),
           { type: 2, style: 5, label: "Zur Bewerbung", url: `${p.appUrl}/dashboard/${p.applicationId}` },
         ],
       },
@@ -143,7 +157,7 @@ export async function startDmNotice(
   now = new Date(),
 ): Promise<{ ok: true; deadline: Date } | { ok: false; error: string }> {
   const { getSettings } = await import("@/lib/settings");
-  const { publicEnv } = await import("@/lib/env");
+  const { env, publicEnv } = await import("@/lib/env");
   const s = await getSettings();
   const hours = s["applications.dmDeadlineHours"];
   const app = await loadApp(db, applicationId);
@@ -178,7 +192,15 @@ export async function startDmNotice(
     await api.addThreadMember(threadId, app.user.discordId);
     await api.postMessage(
       threadId,
-      dmNoticeMessage({ discordId: app.user.discordId, publicId: app.publicId, position: app.position.title, deadline, appUrl: publicEnv.appUrl, applicationId: app.id }),
+      dmNoticeMessage({
+        discordId: app.user.discordId,
+        publicId: app.publicId,
+        position: app.position.title,
+        deadline,
+        appUrl: publicEnv.appUrl,
+        applicationId: app.id,
+        installUrl: appInstallUrl(env().AUTH_DISCORD_ID),
+      }),
     );
   } catch (err) {
     const e = classifyDiscordError(err);

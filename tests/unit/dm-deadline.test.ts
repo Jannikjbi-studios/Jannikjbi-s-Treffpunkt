@@ -10,6 +10,7 @@ vi.mock("@/lib/env", () => ({ publicEnv: { appUrl: "https://portal.test" }, env:
 
 import { DiscordRequestError, type DiscordApi } from "@/lib/discord/client";
 import {
+  appInstallUrl,
   checkDmNow,
   deadlineStep,
   dmCheckCustomId,
@@ -121,6 +122,16 @@ describe("DM-Frist: Bausteine", () => {
     const buttons = (m.components![0] as { components: { custom_id?: string; url?: string }[] }).components;
     expect(buttons[0].custom_id).toBe("jt:dmcheck:abc1234567890");
     expect(buttons[1].url).toBe("https://p/dashboard/abc1234567890");
+  });
+
+  it("Knopf „App hinzufügen“ nur mit gültiger Client-ID", () => {
+    expect(appInstallUrl("1277207027227164773")).toBe("https://discord.com/oauth2/authorize?client_id=1277207027227164773&integration_type=1&scope=applications.commands");
+    expect(appInstallUrl(undefined)).toBeNull();
+    expect(appInstallUrl("x&scope=bot")).toBeNull();
+    const m = dmNoticeMessage({ discordId: "2", publicId: "JT-1", position: "Mod", deadline: at(H), appUrl: "https://p", applicationId: "abc1234567890", installUrl: appInstallUrl("1277207027227164773") });
+    const buttons = (m.components![0] as { components: { label?: string; url?: string }[] }).components;
+    expect(buttons.map((b) => b.label)).toEqual(["DMs sind offen – jetzt prüfen", "App hinzufügen", "Zur Bewerbung"]);
+    expect(m.content).toContain("App hinzufügen");
   });
 
   it("Takt: alle 5 Minuten prüfen, bei Fristende immer, abgeschlossene schließen", () => {

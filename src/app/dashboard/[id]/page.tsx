@@ -28,7 +28,7 @@ import { db } from "@/lib/db";
 import { getBotProfile } from "@/lib/discord/bot-profile";
 import { getAccess } from "@/lib/auth/user-access";
 import { applyGuildState, guildStateKnown } from "@/lib/applications/guild-watch";
-import { publicEnv } from "@/lib/env";
+import { env, publicEnv } from "@/lib/env";
 import { ACTIVE_STATUSES, FOLLOW_UP_DAYS, STATUS_LABEL, canFollowUp, statusHintFor, timelineFor, isInProcessing } from "@/lib/applications/status";
 import { formatAnswerForDisplay, type AnswerValue } from "@/lib/applications/form";
 import { getSettings } from "@/lib/settings";
@@ -36,6 +36,7 @@ import { AMENDABLE_TYPES, canAmend, getQueueInfo, queueText } from "@/lib/applic
 import { AmendForm } from "@/components/dashboard/AmendForm";
 import { AwayForm } from "@/components/AwayForm";
 import { DmCheckButton } from "@/components/dashboard/DmCheckButton";
+import { appInstallUrl } from "@/lib/applications/dm-deadline";
 import { setApplicantAwayAction } from "@/app/actions/application";
 import { isNight } from "@/lib/night";
 import type { ApplicationStatus } from "@prisma/client";
@@ -145,6 +146,16 @@ async function Detail({ params, searchParams }: PageProps<"/dashboard/[id]">) {
           deine DMs bis <strong>{formatDayTime(app.dmDeadlineAt)}</strong> nicht offen, wird die Bewerbung automatisch abgelehnt (danach kannst du dich
           direkt neu bewerben). So geht&apos;s: Rechtsklick auf den Treffpunkt-Server → Privatsphäre-Einstellungen → „Direktnachrichten“ einschalten.
           Auf Discord findest du dazu auch einen privaten Thread in #bewerben.
+          {appInstallUrl(env().AUTH_DISCORD_ID) && (
+            <>
+              {" "}
+              Oder ohne Einstellungen:{" "}
+              <a className="nv-link" href={appInstallUrl(env().AUTH_DISCORD_ID)!} target="_blank" rel="noreferrer">
+                unsere App zu deinen Apps hinzufügen
+              </a>{" "}
+              – dann kommen unsere DMs immer an.
+            </>
+          )}
           <DmCheckButton applicationId={app.id} />
         </Notice>
       )}

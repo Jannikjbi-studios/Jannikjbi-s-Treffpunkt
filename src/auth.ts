@@ -38,7 +38,9 @@ interface DiscordProfile {
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Discord({
-      authorization: { params: { scope: "identify" } },
+      // applications.commands + integration_type 1 = App gleich „zu meinen Apps“ hinzufügen. Dann kommen
+      // Bot-DMs auch an, wenn jemand DMs für den Server ausgeschaltet hat (live getestet, sonst Discord 50278).
+      authorization: { params: { scope: "identify applications.commands", integration_type: "1" } },
     }),
     // NUR lokal: Login als Seed-Nutzer ohne Discord (siehe README)
     ...(isDevLoginEnabled()

@@ -97,6 +97,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: "neu", text: "**Statistik nach Art** – für das Team: offene Bewerbungen, Partner-Anfragen, Anträge und Tickets, wie viele noch auf eine Antwort warten, wie schnell die erste Antwort kommt und wie lange es bis zum Abschluss dauert. Admins sehen zusätzlich, wer was bearbeitet." },
       { kind: "neu", text: "**Team-Übersicht auf jannikjbi.de** – offene Bewerbungen, Partner-Anfragen, Anträge und Tickets des Treffpunkts erscheinen jetzt auch in der gemeinsamen Team-Übersicht aller Portale – nur Zahlen, keine Namen. Was länger als 48 Stunden wartet, ist dort als dringend markiert." },
       { kind: "neu", text: "**DMs zu? Erst Hinweis, dann Frist** – kommt die Bestätigung nicht per DM an, erwähnt dich der Bot in einem privaten Thread in #bewerben und erklärt, wie du DMs öffnest. Sind sie nach 2 Stunden noch zu, wird die Bewerbung automatisch abgelehnt – ohne Sperrfrist, du kannst dich nach dem Öffnen direkt neu bewerben. Das Team kann den Hinweis pro Bewerbung auch einmal selbst auslösen." },
+      { kind: "neu", text: "**DMs kommen sicherer an** – beim Einloggen fragt Discord jetzt zusätzlich, ob unsere App dir Direktnachrichten senden darf. Mit dem Okay erreichen dich Rückfragen, Termine und Entscheidungen auch dann, wenn du DMs für den Server ausgeschaltet hast. Alternativ geht das im Hinweis-Thread mit „App hinzufügen“." },
     ],
   },
   {
