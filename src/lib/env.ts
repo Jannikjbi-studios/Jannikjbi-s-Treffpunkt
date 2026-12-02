@@ -40,6 +40,9 @@ const serverSchema = z.object({
   /** Geheimnis der Schnittstelle (= BOT_API_GEHEIMNIS beim Bot) */
   COREMIND_API_SECRET: z.string().min(24).optional(),
 
+  /** Token für GET /api/team-uebersicht (Team-Übersicht auf jannikjbi.de); ohne Wert ist die Schnittstelle aus */
+  TEAM_UEBERSICHT_TOKEN: z.string().min(24).optional(),
+
   ANTHROPIC_API_KEY: z.string().optional(),
   AI_MODEL_DEFAULT: z.string().default("claude-sonnet-5-5"),
   AI_MODEL_FAST: z.string().default("claude-haiku-5-5"),

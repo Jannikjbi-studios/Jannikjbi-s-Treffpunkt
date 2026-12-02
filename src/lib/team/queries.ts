@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { TAG_KEYS, type TagKey } from "@/lib/ai/tags";
 import { searchAnswers, type AnswerHit } from "@/lib/team/answer-search";
 import { hiddenPositionIds, type Viewer } from "@/lib/team/visibility";
+import { KIND_KEYS, type KindKey } from "@/lib/kinds";
 import type { Prisma } from "@prisma/client";
 import type { ApplicationStatus } from "@prisma/client";
 
@@ -14,6 +15,8 @@ const filterSchema = z.object({
   /** Volltextsuche in den Antworten */
   text: z.string().trim().min(2).max(80).optional().catch(undefined),
   position: z.string().regex(/^[a-z0-9-]{1,60}$/).optional().catch(undefined),
+  /** Art (team/partner/promo/support) */
+  art: z.enum(KIND_KEYS as [KindKey, ...KindKey[]]).optional().catch(undefined),
   status: z
     .union([z.enum(STATUSES), z.array(z.enum(STATUSES))])
     .optional()
@@ -40,6 +43,7 @@ export function filtersToQuery(f: Partial<ApplicationFilters>, patch: Partial<Ap
   if (merged.q) qs.set("q", merged.q);
   if (merged.text) qs.set("text", merged.text);
   if (merged.position) qs.set("position", merged.position);
+  if (merged.art) qs.set("art", merged.art);
   merged.status?.forEach((s) => qs.append("status", s));
   if (merged.from) qs.set("from", merged.from);
   if (merged.to) qs.set("to", merged.to);
@@ -54,7 +58,12 @@ export function filtersToQuery(f: Partial<ApplicationFilters>, patch: Partial<Ap
 export function buildWhere(f: ApplicationFilters): Prisma.ApplicationWhereInput {
   const where: Prisma.ApplicationWhereInput = { status: { not: "DRAFT" } };
   if (f.status?.length) where.status = { in: f.status as ApplicationStatus[] };
-  if (f.position) where.position = { slug: f.position };
+  if (f.position || f.art) {
+    // Unbekannte Typ-Keys zählen wie „team“ (kindOf)
+    const others = KIND_KEYS.filter((k) => k !== "team");
+    const type = f.art ? { key: f.art === "team" ? { notIn: others } : f.art } : undefined;
+    where.position = { ...(f.position ? { slug: f.position } : {}), ...(type ? { type } : {}) };
+  }
   if (f.from || f.to) {
     where.submittedAt = {
       ...(f.from ? { gte: new Date(`${f.from}T00:00:00`) } : {}),

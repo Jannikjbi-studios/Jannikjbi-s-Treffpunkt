@@ -95,6 +95,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: "neu", text: "**Einladungslink in der Partner-Anfrage** – Discord-Server geben jetzt einen dauerhaften Einladungslink an; damit klappt der Eintrag in die Partnerliste." },
       { kind: "neu", text: "**Erst mal selbst nachschauen** – beim Schreiben eines Tickets schlägt das Portal passende Antworten aus den häufigen Fragen vor; auf der Ticket-Seite stehen sie gesammelt. Das Team pflegt die Liste im Admin-Bereich unter „Selbsthilfe (FAQ)“." },
       { kind: "neu", text: "**Statistik nach Art** – für das Team: offene Bewerbungen, Partner-Anfragen, Anträge und Tickets, wie viele noch auf eine Antwort warten, wie schnell die erste Antwort kommt und wie lange es bis zum Abschluss dauert. Admins sehen zusätzlich, wer was bearbeitet." },
+      { kind: "neu", text: "**Team-Übersicht auf jannikjbi.de** – offene Bewerbungen, Partner-Anfragen, Anträge und Tickets des Treffpunkts erscheinen jetzt auch in der gemeinsamen Team-Übersicht aller Portale – nur Zahlen, keine Namen. Was länger als 48 Stunden wartet, ist dort als dringend markiert." },
     ],
   },
   {
