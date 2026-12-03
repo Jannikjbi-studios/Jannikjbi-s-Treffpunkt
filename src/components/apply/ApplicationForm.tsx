@@ -171,10 +171,12 @@ export function ApplicationForm({ position, sections, minAge, displayName, initi
   };
 
   // ─── Navigation ──────────────────────────────────────────
-  const underAge = age !== null && age < minAge;
+  const askAge = kind.askAge;
+  const underAge = askAge && age !== null && age < minAge;
 
   function validateStep(i: number): boolean {
     if (i === 0) {
+      if (!askAge) return true;
       if (age === null || !Number.isInteger(age) || age < 10 || age > 99) {
         setErrors({ age: "Bitte gib dein Alter an." });
         return false;
@@ -236,7 +238,7 @@ export function ApplicationForm({ position, sections, minAge, displayName, initi
       const res = await submitApplicationAction({
         draftId: id,
         data,
-        age: age ?? 0,
+        age: askAge ? (age ?? 0) : null,
         confirmations: confirm,
         website: honeypot.current?.value || undefined,
       });
@@ -383,6 +385,7 @@ export function ApplicationForm({ position, sections, minAge, displayName, initi
                   <strong className="text-fg">{position.title}</strong>. Nimm dir Zeit – dein
                   Entwurf wird automatisch gespeichert, du kannst jederzeit pausieren und später weitermachen.
                 </p>
+                {askAge && (
                 <div className="max-w-xs" data-q="age">
                   <label htmlFor="age" className="nv-field-label">
                     Wie alt bist du?
@@ -408,6 +411,7 @@ export function ApplicationForm({ position, sections, minAge, displayName, initi
                   </p>
                   {errors.age && <p className="nv-error mt-1" role="alert">{errors.age}</p>}
                 </div>
+                )}
                 {underAge && (
                   <div className="rounded-xl border nv-tone-warn px-4 py-3 text-sm" role="alert">
                     <p className="font-semibold">Leider noch zu früh.</p>
@@ -535,9 +539,11 @@ export function ApplicationForm({ position, sections, minAge, displayName, initi
                   Schau nochmal drüber. Nach dem Absenden kannst du nichts mehr ändern – Rückfragen klären wir per
                   Nachricht.
                 </p>
-                <ReviewBlock title="Start" onEdit={() => setStep(0)}>
-                  <ReviewRow label="Alter" value={age ? String(age) : "–"} />
-                </ReviewBlock>
+                {askAge && (
+                  <ReviewBlock title="Start" onEdit={() => setStep(0)}>
+                    <ReviewRow label="Alter" value={age ? String(age) : "–"} />
+                  </ReviewBlock>
+                )}
                 {sections.map((s) => (
                   <ReviewBlock
                     key={s.id}

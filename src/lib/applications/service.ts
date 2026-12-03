@@ -78,7 +78,8 @@ async function verifyUploads(userId: string, sections: FormSectionDef[], answers
 export interface SubmitInput {
   draftId: string;
   data: AnswerMap;
-  age: number;
+  /** null bei Arten ohne Altersfrage (kind.askAge = false) */
+  age: number | null;
   confirmations: unknown;
   honeypot?: string;
 }
@@ -107,10 +108,12 @@ export async function submitApplication(
   if (!eligibility.ok) throw new UserFacingError(eligibility.message);
 
   const minAge = effectiveMinAge(draft.position, { minAge: settings["applications.minAge"] });
-  if (!Number.isInteger(input.age) || input.age < 10 || input.age > 99) {
+  // Ohne Altersfrage (Stream-Partner) wird kein Alter gespeichert – auch kein mitgeschicktes
+  const age = kind.askAge ? input.age : null;
+  if (kind.askAge && (age === null || !Number.isInteger(age) || age < 10 || age > 99)) {
     throw new UserFacingError("Bitte gib dein Alter an.", { age: "Bitte gib dein Alter an." });
   }
-  if (input.age < minAge) {
+  if (age !== null && age < minAge) {
     throw new UserFacingError(`Für die ${kind.noun} gilt ein Mindestalter von ${minAge} Jahren.`, {
       age: `Mindestalter ${minAge} Jahre.`,
     });
@@ -121,7 +124,7 @@ export async function submitApplication(
   const validation = validateAll(sections, answers);
   if (!validation.ok) throw new UserFacingError("Ein paar Angaben fehlen noch.", validation.errors);
 
-  const confirmations = confirmationsSchemaFor(kind.key, { age: input.age }).safeParse(input.confirmations);
+  const confirmations = confirmationsSchemaFor(kind.key, { age }).safeParse(input.confirmations);
   if (!confirmations.success) throw new UserFacingError("Bitte bestätige alle Punkte im letzten Schritt.");
 
   const uploadIds = await verifyUploads(user.id, sections, answers);
@@ -193,7 +196,7 @@ export async function submitApplication(
         publicId,
         status: "SUBMITTED",
         submittedAt,
-        age: input.age,
+        age,
         confirmations: confirmations.data,
         consentVersion: CONSENT_VERSION,
         consentAt: submittedAt,
@@ -211,8 +214,8 @@ export async function submitApplication(
     const profileAnswers = mergeProfile(sections, (profile?.answers ?? {}) as ProfileAnswers, answers) as Prisma.InputJsonValue;
     await tx.applicantProfile.upsert({
       where: { userId: user.id },
-      create: { userId: user.id, age: input.age, answers: profileAnswers },
-      update: { age: input.age, answers: profileAnswers },
+      create: { userId: user.id, age, answers: profileAnswers },
+      update: { ...(age !== null ? { age } : {}), answers: profileAnswers },
     });
 
     // Automatische Bestätigung: im Portal + per DM
@@ -242,7 +245,7 @@ export async function submitApplication(
         discordUserId: user.discordId,
         purpose: "confirmation",
         message: buildApplicantMessage({
-          title: "Bewerbung eingegangen",
+          title: kind.key === "team" ? "Bewerbung eingegangen" : `${kind.noun} eingegangen`,
           body: rendered.text,
           publicId,
           statusUrl: dashboardUrl,
@@ -264,7 +267,7 @@ export async function submitApplication(
             applicantName: user.globalName || user.username,
             applicantAvatarUrl: avatarUrl(user.discordId, user.avatar ?? null, 128),
             publicId,
-            age: input.age,
+            age,
             teamUrl: `${publicEnv.appUrl}/team/bewerbungen/${draft.id}`,
             flags: flags.map((f) => f.message),
             claimCustomId: settings["discord.claimButton"] ? claimCustomId(draft.id) : null,

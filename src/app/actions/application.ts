@@ -80,7 +80,7 @@ const NOT_IN_GUILD = "Du bist nicht auf unserem Discord-Server. Tritt erst bei â
 const submitSchema = z.object({
   draftId: idSchema,
   data: draftDataSchema,
-  age: z.number().int(),
+  age: z.number().int().nullable(), // null bei Arten ohne Altersfrage (Stream-Partner)
   confirmations: z.record(z.string(), z.boolean()),
   website: z.string().max(200).optional(), // Honeypot
 });

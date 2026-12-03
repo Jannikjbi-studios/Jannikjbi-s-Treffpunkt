@@ -35,6 +35,8 @@ export interface KindConfig {
   teamFeatures: boolean;
   /** Bestätigungen vor dem Absenden */
   confirmations: ConfirmationKey[];
+  /** Fragt das Formular nach dem Alter (Mindestalter)? Bei Stream-Partnern nicht – das ist keine Bewerbung. */
+  askAge: boolean;
   /** Status-Hinweis nach der Annahme (Bewerber-Dashboard) */
   acceptedHint: string;
   /** Kurzbeschreibung für Startseite und Übersicht */
@@ -57,6 +59,7 @@ export const KINDS: Record<KindKey, KindConfig> = {
     label: "Team",
     noun: "Team-Bewerbung",
     interview: true,
+    askAge: true,
     teamFeatures: true,
     confirmations: ["voice", "rules", "unpaid", "truth", "privacy"],
     acceptedHint: "Willkommen im Team! Alles Weitere bekommst du per Nachricht.",
@@ -72,6 +75,7 @@ export const KINDS: Record<KindKey, KindConfig> = {
     label: "Partner",
     noun: "Partner-Anfrage",
     interview: false,
+    askAge: true,
     teamFeatures: false,
     confirmations: ["truth", "privacy"],
     acceptedHint: "Wir machen das zusammen! Alles Weitere besprechen wir per Nachricht.",
@@ -95,6 +99,7 @@ Moin, dein Team von Jannikjbi's Treffpunkt`,
     label: "Stream",
     noun: "Stream-Partner-Anfrage",
     interview: false,
+    askAge: false,
     teamFeatures: false,
     confirmations: ["truth", "privacy"],
     acceptedHint: "Jannik ist dabei! Wie ihr zusammenarbeitet, besprecht ihr per Nachricht.",
@@ -118,6 +123,7 @@ Bis bald auf Twitch – Jannik & das Team vom Treffpunkt`,
     label: "Antrag",
     noun: "Antrag",
     interview: false,
+    askAge: true,
     teamFeatures: false,
     confirmations: ["truth", "privacy"],
     acceptedHint: "Jannik ist dabei! Die Details besprechen wir per Nachricht.",
@@ -141,6 +147,7 @@ Bis bald – Jannik & das Team vom Treffpunkt`,
     label: "Ticket",
     noun: "Support-Ticket",
     interview: false,
+    askAge: true,
     teamFeatures: false,
     confirmations: ["privacy"],
     acceptedHint: "Erledigt! Wenn noch etwas ist, mach einfach ein neues Ticket auf.",

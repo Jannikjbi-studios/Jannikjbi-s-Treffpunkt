@@ -555,7 +555,51 @@ const MIGRATIONS: { id: string; run: (db: PrismaClient, opts: Options) => Promis
       return created + (await renamePartnerToTreffpunkt(db));
     },
   },
+  // Stream-Partner ist keine Bewerbung: Zusammenarbeit als Auswahl + Idee, kürzere Fragen, Bausteine mit neuen Links
+  // (das Alter fragt das Formular für diese Art gar nicht mehr – kinds.ts askAge)
+  { id: "2026-12-stream-fragen", run: (db, o) => (o.dryRun ? Promise.resolve(0) : syncStreamPartnerForm(db)) },
 ];
+
+/**
+ * Stream-Partner-Anfrage auf den Stand von STREAM_SEED bringen: fehlende Fragen anlegen, vorhandene (gleicher Typ)
+ * angleichen, den alten Freitext „stream.collab“ archivieren (Antworten bleiben), Bausteine nur ersetzen,
+ * wenn sie noch der ersten Fassung entsprechen.
+ */
+export async function syncStreamPartnerForm(db: PrismaClient) {
+  const { STREAM_SEED, STREAM_TEMPLATE_LEGACY } = await import("@/lib/setup/kinds-seed");
+  let n = 0;
+  for (const s of STREAM_SEED.position.sections) {
+    const section = await db.formSection.findUnique({ where: { key: s.key }, select: { id: true } });
+    if (!section) continue;
+    for (const [qi, q] of s.questions.entries()) {
+      const data = {
+        label: q.label,
+        helpText: q.helpText ?? null,
+        placeholder: q.placeholder ?? null,
+        required: q.required ?? true,
+        minLength: q.minLength ?? null,
+        maxLength: q.maxLength ?? null,
+        options: q.options ?? [],
+        sortOrder: qi,
+      };
+      const existing = await db.question.findUnique({ where: { key: q.key }, select: { id: true, type: true } });
+      if (!existing) {
+        await db.question.create({ data: { key: q.key, sectionId: section.id, type: q.type, ...data } });
+        n++;
+      } else if (existing.type === q.type) {
+        await db.question.update({ where: { id: existing.id }, data });
+        n++;
+      }
+    }
+  }
+  n += (await db.question.updateMany({ where: { key: "stream.collab", archived: false }, data: { archived: true } })).count;
+  for (const t of STREAM_SEED.templates) {
+    const old = STREAM_TEMPLATE_LEGACY[t.title];
+    if (old) n += (await db.messageTemplate.updateMany({ where: { title: t.title, body: old }, data: { body: t.body } })).count;
+  }
+  n += await (await import("@/lib/setup/base-seed")).ensureKindTemplates(db);
+  return n;
+}
 
 /** Partner-Anfrage → „Treffpunkt-Partner“: Art-Name, Titel, Untertitel und Beschreibung – jeweils nur, wenn noch die alte Fassung drinsteht. */
 export async function renamePartnerToTreffpunkt(db: PrismaClient) {

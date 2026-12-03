@@ -123,3 +123,19 @@ describe("Partner-Anfragen unter Anträge", () => {
     expect(rewrites.findIndex((r) => r.source === "/antraege/partner")).toBeLessThan(rewrites.findIndex((r) => r.source === "/antraege/:slug"));
   });
 });
+
+describe("Stream-Partner ist keine Bewerbung", () => {
+  it("kein Alter, Zusammenarbeit als Auswahl plus Idee, nichts Bewerbungs-Typisches", async () => {
+    const { STREAM_SEED, STREAM_COLLAB_OPTIONS } = await import("@/lib/setup/kinds-seed");
+    expect(KINDS.stream.askAge).toBe(false);
+    expect(KIND_KEYS.filter((k) => k !== "stream").every((k) => KINDS[k].askAge)).toBe(true);
+    const qs = STREAM_SEED.position.sections.flatMap((s) => s.questions);
+    expect(qs.map((q) => q.key)).toEqual([
+      "stream.twitch", "stream.links", "stream.content", "stream.schedule", "stream.viewers", "stream.collab_type", "stream.collab_idea", "stream.fit",
+    ]);
+    expect(qs.find((q) => q.key === "stream.twitch")).toMatchObject({ type: "URL" });
+    expect(qs.find((q) => q.key === "stream.collab_type")).toMatchObject({ type: "MULTI_SELECT", options: [...STREAM_COLLAB_OPTIONS] });
+    // Platzhalter wie {bewerbungs_id} sind intern – sichtbar wird nur ihr Wert
+    expect(JSON.stringify(STREAM_SEED).replace(/\{[a-z_]+\}/g, "")).not.toMatch(/alter|bewerb/i);
+  });
+});

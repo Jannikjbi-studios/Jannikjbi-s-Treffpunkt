@@ -162,6 +162,17 @@ export const PARTNER_SEED: KindSeed = {
  * gemeinsame Streams, Raids, Shoutouts oder eine eigene Idee. Eigenständig neben dem Treffpunkt: kein Eintrag
  * in die Partnerliste des Bots. Startet offen (jannikjbi.de/partner-werden, !partner und das Twitch-Panel zeigen hierher).
  */
+/** Auswahl „Welche Zusammenarbeit stellst du dir vor?“ der Stream-Partner-Anfrage. */
+export const STREAM_COLLAB_OPTIONS = ["Gemeinsamer Stream", "Gegenseitige Raids", "Shoutouts", "Gemeinsames Event oder Turnier", "Andere Idee"] as const;
+
+/** Bausteine der Stream-Partner-Anfrage, deren erste Fassung live schon angelegt war (Titel → alter Text) – nur unveränderte werden ersetzt. */
+export const STREAM_TEMPLATE_LEGACY: Record<string, string> = {
+  "Stream-Partner – Kurz absprechen":
+    "Moin {name},\n\ndeine Idee gefällt Jannik! Lass uns kurz auf Discord sprechen, wie ihr das umsetzt. Schreib hier zwei, drei Zeiten, die dir passen.\n\n{teammitglied}",
+  "Stream-Partner – Twitch ist nicht der Treffpunkt":
+    "Moin {name},\n\nkurz zur Einordnung: Eine Stream-Partnerschaft ist eine Zusammenarbeit auf Twitch (gemeinsame Streams, Raids, Shoutouts) – das ist etwas anderes als die Partnerliste vom Treffpunkt auf Discord. Hast du auch einen Discord-Server, den du als Partner eintragen lassen willst? Dafür gibt es im Portal die Anfrage „Treffpunkt-Partner“ unter /partner.\n\n{teammitglied}",
+};
+
 export const STREAM_SEED: KindSeed = {
   type: { key: "stream", name: "Stream-Partner (Twitch)", description: "Zusammenarbeit mit Jannik auf Twitch" },
   position: {
@@ -199,8 +210,8 @@ export const STREAM_SEED: KindSeed = {
             maxLength: 500,
             placeholder: "Optional – ein Link pro Zeile",
           },
-          { key: "stream.content", label: "Was streamst du?", type: "LONG_TEXT", minLength: 30, maxLength: 1000, placeholder: "z. B. GTA RP auf NRW Roleplay, Just Chatting, Minecraft …" },
-          { key: "stream.schedule", label: "Wie oft und wann streamst du?", type: "SHORT_TEXT", maxLength: 200, placeholder: "z. B. 3× pro Woche abends ab 19 Uhr" },
+          { key: "stream.content", label: "Was streamst du?", type: "LONG_TEXT", minLength: 15, maxLength: 600, placeholder: "z. B. GTA RP auf NRW Roleplay, Just Chatting, Minecraft …" },
+          { key: "stream.schedule", label: "Wann und wie oft streamst du?", type: "SHORT_TEXT", maxLength: 200, placeholder: "z. B. 3× pro Woche abends ab 19 Uhr" },
           {
             key: "stream.viewers",
             label: "Wie viele Zuschauer hast du im Schnitt? (ehrlich – das ist kein Ausschlusskriterium)",
@@ -215,14 +226,28 @@ export const STREAM_SEED: KindSeed = {
         description: "Du schlägst vor – je konkreter, desto schneller können wir antworten.",
         questions: [
           {
-            key: "stream.collab",
+            key: "stream.collab_type",
             label: "Welche Zusammenarbeit stellst du dir vor?",
-            type: "LONG_TEXT",
-            minLength: 50,
-            maxLength: 1500,
-            placeholder: "z. B. gemeinsamer Stream, gegenseitige Raids oder Shoutouts, ein gemeinsames Event – oder etwas ganz anderes",
+            helpText: "Mehrere möglich.",
+            type: "MULTI_SELECT",
+            options: [...STREAM_COLLAB_OPTIONS],
           },
-          { key: "stream.fit", label: "Warum passt ihr zusammen?", type: "LONG_TEXT", minLength: 40, maxLength: 1000 },
+          {
+            key: "stream.collab_idea",
+            label: "Erzähl kurz von deiner Idee",
+            type: "LONG_TEXT",
+            minLength: 30,
+            maxLength: 1500,
+            placeholder: "z. B. ein gemeinsamer GTA-RP-Abend, gegenseitige Raids nach dem Stream oder ein kleines Turnier – was, wann, wie oft?",
+          },
+          {
+            key: "stream.fit",
+            label: "Warum passt ihr zusammen?",
+            type: "LONG_TEXT",
+            minLength: 20,
+            maxLength: 800,
+            placeholder: "z. B. gleiches Spiel, ähnliche Community, gleiche Streamzeiten …",
+          },
         ],
       },
     ],
@@ -241,7 +266,7 @@ export const STREAM_SEED: KindSeed = {
     {
       category: "EINLADUNG",
       title: "Stream-Partner – Kurz absprechen",
-      body: "Moin {name},\n\ndeine Idee gefällt Jannik! Lass uns kurz auf Discord sprechen, wie ihr das umsetzt. Schreib hier zwei, drei Zeiten, die dir passen.\n\n{teammitglied}",
+      body: "Moin {name},\n\ndeine Idee gefällt Jannik! Lass uns kurz auf Discord absprechen, wie ihr das umsetzt – wann, welches Spiel, wer raidet wen. Schreib hier zwei, drei Zeiten, die dir passen.\n\n{teammitglied}",
     },
     {
       category: "ERINNERUNG",
@@ -261,7 +286,12 @@ export const STREAM_SEED: KindSeed = {
     {
       category: "SONSTIGES",
       title: "Stream-Partner – Twitch ist nicht der Treffpunkt",
-      body: "Moin {name},\n\nkurz zur Einordnung: Eine Stream-Partnerschaft ist eine Zusammenarbeit auf Twitch (gemeinsame Streams, Raids, Shoutouts) – das ist etwas anderes als die Partnerliste vom Treffpunkt auf Discord. Hast du auch einen Discord-Server, den du als Partner eintragen lassen willst? Dafür gibt es im Portal die Anfrage „Treffpunkt-Partner“ unter /partner.\n\n{teammitglied}",
+      body: "Moin {name},\n\nkurz zur Einordnung: Eine Stream-Partnerschaft ist eine Zusammenarbeit auf Twitch (gemeinsame Streams, Raids, Shoutouts) – das ist etwas anderes als die Partnerliste vom Treffpunkt auf Discord. Hast du auch einen Discord-Server, den du als Partner eintragen lassen willst? Dafür gibt es im Portal unter Anträge die Anfrage „Treffpunkt-Partner“ (/antraege/partner).\n\n{teammitglied}",
+    },
+    {
+      category: "SONSTIGES",
+      title: "Stream-Partner – Das ist abgemacht",
+      body: "Moin {name},\n\nschön, dass es klappt! Damit nichts verloren geht, hier nochmal kurz, was wir abgemacht haben:\n\n{grund}\n\nWenn sich bei dir etwas ändert (Termin, Spiel, Streamzeit), schreib einfach hier. Wir freuen uns drauf! 💜\n\n{teammitglied}",
     },
   ],
 };

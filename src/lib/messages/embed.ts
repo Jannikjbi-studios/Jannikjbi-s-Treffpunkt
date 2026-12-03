@@ -153,7 +153,8 @@ export function buildLogMessage(input: LogEmbedInput): RESTPostAPIChannelMessage
   const facts = [
     `**Position:** ${input.positionTitle}`,
     `**Bewerber:** <@${input.applicantDiscordId}> (${input.applicantName})`,
-    `**Alter:** ${input.age ?? "–"}`,
+    // Ohne Altersfrage (Stream-Partner) keine Zeile „Alter“
+    ...(input.age !== null ? [`**Alter:** ${input.age}`] : []),
   ].join("\n");
   return v2Message(BRAND_COLOR, [
     section([`-# TREFFPUNKT // BEWERBUNGEN`, `## Neue Bewerbung · ${input.publicId}`, facts], input.applicantAvatarUrl || LOGO_URL),
