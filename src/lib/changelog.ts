@@ -85,6 +85,15 @@ export const versionLabel = (e: Pick<ChangelogEntry, "version">) => `Version ${e
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "v1.3",
+    version: "1.3",
+    date: "2026-12-03",
+    title: "Kompakter",
+    items: [
+      { kind: "besser", text: "**Alles kompakter** – kleinere Schrift und Überschriften, weniger Abstände, schlankere Karten, Knöpfe, Eingabefelder, Icons und Tabellenzeilen. Mehr passt auf einen Blick, am Handy bleiben alle Knöpfe gut antippbar. Wem es zu klein ist: unten „Größere Schrift“." },
+    ],
+  },
+  {
     id: "v1.2",
     version: "1.2",
     date: "2026-12-02",

@@ -113,8 +113,26 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
+/* Kompakt (v1.3): alles kleiner. Grundschrift 15 px (html), Abstands-Raster 3 px statt 4 px,
+   Überschriften deutlich kleiner. Untergrenzen: text-sm ≈ 13 px, text-xs = 12 px. */
+@theme {
+  --spacing: 0.2rem;
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.35;
+  --text-base: 1rem;
+  --text-lg: 1.075rem;
+  --text-xl: 1.175rem;
+  --text-2xl: 1.35rem;
+  --text-3xl: 1.6rem;
+  --text-4xl: 1.85rem;
+  --text-5xl: 2.2rem;
+  --text-6xl: 2.6rem;
+  --text-7xl: 3rem;
+}
+
 @layer base {
   html {
+    font-size: 93.75%; /* 15 px */
     background: var(--nv-bg);
     color: var(--nv-text);
     -webkit-text-size-adjust: 100%;
@@ -124,14 +142,11 @@
     background: var(--nv-bg);
     color: var(--nv-text);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-  }
-  @media (min-width: 640px) {
-    body { font-size: 17px; }
   }
   h1, h2, h3 {
     line-height: 1.1;
@@ -171,26 +186,26 @@
 
   .nv-label {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 500;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--nv-red-text);
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
   .nv-label::before {
     content: "";
     display: block;
-    width: 20px;
+    width: 16px;
     height: 1px;
     background: currentColor;
   }
   .nv-mono {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--nv-faint);
   }
@@ -198,7 +213,7 @@
   .nv-card {
     background: var(--nv-card);
     border: 1px solid var(--nv-border);
-    border-radius: 16px;
+    border-radius: 12px;
   }
   [data-theme="light"] .nv-card {
     box-shadow: 0 1px 2px rgba(10, 10, 12, 0.04);
@@ -215,8 +230,8 @@
   .nv-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.75rem;
+    gap: 0.3rem;
+    padding: 0.12rem 0.55rem;
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 500;
@@ -242,10 +257,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.65rem 1.35rem;
-    border-radius: 10px;
-    font-size: 0.9rem;
+    gap: 0.4rem;
+    min-height: 2.2rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.01em;
     line-height: 1.2;
@@ -263,9 +279,10 @@
     transform: none !important;
   }
   .nv-btn-sm {
-    padding: 0.4rem 0.8rem;
+    min-height: 1.8rem;
+    padding: 0.25rem 0.6rem;
     font-size: 0.8rem;
-    border-radius: 8px;
+    border-radius: 7px;
   }
   .nv-btn-primary {
     background: var(--nv-red);
@@ -339,11 +356,11 @@
     width: 100%;
     background: var(--nv-input);
     border: 1px solid var(--nv-border);
-    border-radius: 10px;
-    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
     color: var(--nv-text);
-    font-size: 0.95rem;
-    line-height: 1.5;
+    font-size: 0.9rem;
+    line-height: 1.45;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
   .nv-input::placeholder { color: var(--nv-faint); }
@@ -356,7 +373,7 @@
   .nv-input[aria-invalid="true"] {
     border-color: color-mix(in srgb, var(--tone-danger) 60%, transparent);
   }
-  textarea.nv-input { resize: vertical; min-height: 7rem; }
+  textarea.nv-input { resize: vertical; min-height: 5rem; }
   select.nv-input {
     appearance: none;
     background-image: linear-gradient(45deg, transparent 50%, var(--nv-muted) 50%), linear-gradient(135deg, var(--nv-muted) 50%, transparent 50%);
@@ -367,13 +384,13 @@
   }
   .nv-field-label {
     display: block;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--nv-text);
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.25rem;
   }
-  .nv-help { font-size: 0.82rem; color: var(--nv-muted); }
-  .nv-error { font-size: 0.82rem; color: var(--tone-danger); }
+  .nv-help { font-size: 0.8rem; color: var(--nv-muted); }
+  .nv-error { font-size: 0.8rem; color: var(--tone-danger); }
 
   .nv-check {
     appearance: none;
@@ -421,11 +438,11 @@
     text-transform: uppercase;
     color: var(--nv-faint);
     text-align: left;
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.75rem;
     white-space: nowrap;
   }
   .nv-table td {
-    padding: 0.85rem 1rem;
+    padding: 0.55rem 0.75rem;
     border-top: 1px solid var(--nv-border);
     vertical-align: middle;
   }
@@ -523,7 +540,33 @@
 }
 
 /* Lesbarkeit (Schalter im Fußbereich): größere Schrift skaliert alles (rem), Kontrast hebt graue Texte und Linien an */
-html[data-text="large"] { font-size: 112.5%; }
+html[data-text="large"] { font-size: 106.25%; } /* 17 px */
+
+/* Handy/Touch: Tippflächen nie unter 36 px, auch wenn alles andere kompakt ist */
+@layer components {
+  @media (pointer: coarse) {
+    .nv-btn, .nv-btn-sm, .nv-input, button.nv-pill { min-height: 2.4rem; }
+  }
+}
+
+/* Phosphor-Icons (size={…} in px) zentral etwa 15 % kleiner (Layer base: Tailwind-Klassen wie h-5 w-5 gewinnen weiter) */
+@layer base {
+  svg[viewBox="0 0 256 256"][width="11"], svg[viewBox="0 0 256 256"][width="12"] { width: 10px; height: 10px; }
+  svg[viewBox="0 0 256 256"][width="13"] { width: 11px; height: 11px; }
+  svg[viewBox="0 0 256 256"][width="14"] { width: 12px; height: 12px; }
+  svg[viewBox="0 0 256 256"][width="15"] { width: 13px; height: 13px; }
+  svg[viewBox="0 0 256 256"][width="16"], svg[viewBox="0 0 256 256"][width="17"] { width: 14px; height: 14px; }
+  svg[viewBox="0 0 256 256"][width="18"] { width: 15px; height: 15px; }
+  svg[viewBox="0 0 256 256"][width="20"] { width: 17px; height: 17px; }
+  svg[viewBox="0 0 256 256"][width="22"] { width: 18px; height: 18px; }
+  svg[viewBox="0 0 256 256"][width="24"] { width: 20px; height: 20px; }
+  svg[viewBox="0 0 256 256"][width="26"] { width: 22px; height: 22px; }
+  svg[viewBox="0 0 256 256"][width="28"] { width: 24px; height: 24px; }
+  svg[viewBox="0 0 256 256"][width="30"] { width: 25px; height: 25px; }
+  svg[viewBox="0 0 256 256"][width="32"], svg[viewBox="0 0 256 256"][width="34"] { width: 27px; height: 27px; }
+  svg[viewBox="0 0 256 256"][width="36"] { width: 30px; height: 30px; }
+}
+
 html[data-contrast="high"] {
   --nv-text-2: rgba(255, 255, 255, 0.92);
   --nv-muted: rgba(255, 255, 255, 0.82);
