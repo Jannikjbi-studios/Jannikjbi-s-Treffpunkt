@@ -29,7 +29,7 @@ export function SiteHeader() {
                 height={64}
                 loading="eager"
                 fetchPriority="high"
-                className="h-8 w-8 rounded-full ring-2 ring-[var(--nv-red-line)]"
+                className="h-11 w-11"
               />
               <span className="font-display text-xl leading-none tracking-tight">
                 <span className="hidden min-[400px]:inline">{BRAND.creator}&apos;s </span>Treffpunkt

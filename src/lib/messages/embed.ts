@@ -19,8 +19,8 @@ import { groupItems, type ChangeKind } from "@/lib/changelog";
 export const BRAND_COLOR = 0xffc123;
 export const WARN_COLOR = 0xf28c28;
 export const NEUTRAL_COLOR = 0x4e5058;
-/** Logo für Discord-Nachrichten – liegt im Portal unter /logo.png */
-export const LOGO_URL = `${process.env.NEXT_PUBLIC_APP_URL || "https://portal.jannikjbi.de"}/logo.png`;
+/** Logo für Discord-Nachrichten – liegt im Portal unter /logo.png (?v=… zieht Discords Bild-Cache nach einem neuen Logo nach) */
+export const LOGO_URL = `${process.env.NEXT_PUBLIC_APP_URL || "https://portal.jannikjbi.de"}/logo.png?v=2`;
 /** MessageFlags.IsComponentsV2 */
 export const COMPONENTS_V2 = 1 << 15;
 /** Discord erlaubt bei V2 insgesamt 4000 Zeichen Text pro Nachricht */

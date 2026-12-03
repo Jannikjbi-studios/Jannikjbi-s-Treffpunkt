@@ -15,7 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-[1fr_1.6fr]">
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <Image src="/logo.png" alt="" width={64} height={64} className="h-10 w-10 rounded-full ring-2 ring-[var(--nv-red-line)]" />
+            <Image src="/logo.png" alt="" width={64} height={64} className="h-14 w-14" />
             <span className="font-display text-2xl leading-none">{BRAND.name}</span>
           </div>
           <p className="text-sm text-muted max-w-sm">

@@ -88,8 +88,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: "v1.3",
     version: "1.3",
     date: "2026-12-03",
-    title: "Kompakter",
+    title: "Kompakter und mit eigenem Logo",
     items: [
+      { kind: "neu", text: "**Eigenes Logo** – das Portal hat jetzt ein eigenes Siegel: Jannikjbis Avatar im Goldring mit „JT“-Abzeichen. Es steht im Kopf, im Browser-Tab, auf dem Startbildschirm, in den Discord-Nachrichten und als Profilbild des Bots." },
       { kind: "besser", text: "**Alles kompakter** – kleinere Schrift und Überschriften, weniger Abstände, schlankere Karten, Knöpfe, Eingabefelder, Icons und Tabellenzeilen. Mehr passt auf einen Blick, am Handy bleiben alle Knöpfe gut antippbar. Wem es zu klein ist: unten „Größere Schrift“." },
     ],
   },

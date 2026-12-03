@@ -115,7 +115,7 @@ export default function HomePage() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.1fr_1fr]">
             <div className="nv-card p-6">
               <div className="flex items-center gap-4">
-                <Image src="/logo.png" alt="" width={128} height={128} className="h-16 w-16 rounded-full ring-2 ring-[var(--nv-red-line)]" />
+                <Image src="/logo.png" alt="" width={128} height={128} className="h-20 w-20" />
                 <div className="min-w-0">
                   <p className="font-display text-3xl leading-none">{BRAND.creator}</p>
                   <p className="mt-1 text-sm text-muted">{BRAND.tagline}</p>
