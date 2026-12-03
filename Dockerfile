@@ -17,7 +17,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN set -a; [ -f build-public.env ] && . ./build-public.env; set +a; npx prisma generate && npx next build
 # Standalone verschlanken: Prisma-Laufzeiten für fremde Datenbanken/Engines (~55 MB) braucht der Client nicht –
 # er lädt seinen Postgres-Query-Compiler aus .prisma/client. CLI, Engines und TypeScript ebenso nicht.
-RUN cd .next/standalone/node_modules  && rm -rf @prisma/client/runtime/query_engine_bg.* @prisma/client/runtime/query_compiler_bg.*       @prisma/client/runtime/binary.* @prisma/client/runtime/library.* @prisma/client/runtime/react-native.*       @prisma/client/runtime/edge* @prisma/client/runtime/wasm-* @prisma/client/runtime/*.map       .prisma/client/edge.js .prisma/client/wasm* .prisma/client/*.d.ts       @img/sharp-wasm32 prisma @prisma/engines typescript
+RUN cd .next/standalone/node_modules \
+ && rm -rf @prisma/client/runtime/query_engine_bg.* @prisma/client/runtime/query_compiler_bg.* \
+      @prisma/client/runtime/binary.* @prisma/client/runtime/library.* @prisma/client/runtime/react-native.* \
+      @prisma/client/runtime/edge* @prisma/client/runtime/wasm-* @prisma/client/runtime/*.map \
+      .prisma/client/edge.js .prisma/client/wasm* .prisma/client/*.d.ts \
+      @img/sharp-wasm32 prisma @prisma/engines typescript \
+# sharp (Bild-Uploads): Next packt die glibc-Variante ein, Alpine braucht musl (trace-excludes.json schließt
+# musl für Vercel aus) – also tauschen, sonst scheitert jeder Upload mit „Could not load the sharp module“.
+ && rm -rf @img/sharp-linux-x64 @img/sharp-libvips-linux-x64 \
+ && cp -r /app/node_modules/@img/sharp-linuxmusl-x64 /app/node_modules/@img/sharp-libvips-linuxmusl-x64 @img/
 
 # ─── Laufzeit-Pakete für den Worker: ohne Dev-Pakete (Tests, Lint, Tailwind, eingebettetes Postgres) ───
 FROM node:24-alpine AS worker-deps
@@ -26,14 +35,25 @@ RUN apk add --no-cache libc6-compat openssl
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 # postinstall erzeugt den Prisma-Client. Danach weg, was der Worker nie lädt (per esbuild-Metafile geprüft):
-# Next-Compiler (SWC), vorkompilierte Next-Pakete außer @edge-runtime/ua-parser-js, Icons, sharp,
-# Prisma-Laufzeiten für fremde Datenbanken. Die Prisma-CLI (Migrationen) bleibt.
-RUN npm ci --omit=dev --no-audit --no-fund  && cd node_modules  && rm -rf @next/swc-* @phosphor-icons @img sharp @dnd-kit       next/dist/esm next/dist/docs       @prisma/client/runtime/query_engine_bg.* @prisma/client/runtime/query_compiler_bg.*       @prisma/client/runtime/edge* @prisma/client/runtime/react-native.* @prisma/client/runtime/*.map  && find next/dist/compiled -mindepth 1 -maxdepth 1 ! -name @edge-runtime ! -name ua-parser-js -exec rm -rf {} +  && npm cache clean --force
+# Next-Compiler (SWC), Next-Build-Werkzeuge, vorkompilierte Next-Pakete außer @edge-runtime/ua-parser-js,
+# Icons, sharp, KI-SDK, react-dom, TypeScript, Prisma-Laufzeiten für fremde Datenbanken.
+# Die Prisma-CLI (Migrationen) bleibt.
+RUN npm ci --omit=dev --no-audit --no-fund \
+ && cd node_modules \
+ && rm -rf @next/swc-* @phosphor-icons @img sharp @dnd-kit @anthropic-ai react-dom caniuse-lite typescript \
+      next/dist/esm next/dist/docs next/dist/build next/dist/bundle-analyzer next/dist/next-devtools \
+      @prisma/client/runtime/query_engine_bg.* @prisma/client/runtime/query_compiler_bg.* \
+      @prisma/client/runtime/edge* @prisma/client/runtime/react-native.* @prisma/client/runtime/*.map \
+ && find next/dist/compiled -mindepth 1 -maxdepth 1 ! -name @edge-runtime ! -name ua-parser-js -exec rm -rf {} + \
+ && npm cache clean --force
 
 # ─── Web (Next.js standalone) ───
-FROM node:24-alpine AS web
+# Minimale Basis: nur das Node-Programm aus dem Node-Image (ohne npm, yarn, C-Header). openssl braucht das
+# Web nicht – Prisma läuft ohne native Engine (engineType = "client"), TLS bringt Node selbst mit.
+FROM alpine:3.24 AS web
 WORKDIR /app
-RUN apk add --no-cache openssl && addgroup -S nodejs && adduser -S nextjs -G nodejs
+RUN apk add --no-cache libstdc++ libgcc && addgroup -S nodejs && adduser -S nextjs -G nodejs
+COPY --from=deps /usr/local/bin/node /usr/local/bin/node
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
