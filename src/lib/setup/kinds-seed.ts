@@ -158,7 +158,7 @@ export const PARTNER_SEED: KindSeed = {
 };
 
 /**
- * Stream-Partner (Twitch, /stream-partner): Streamer und Creator wollen mit Jannik auf Twitch zusammenarbeiten –
+ * Stream-Partner (Twitch, /antraege/stream-partner): Streamer und Creator wollen mit Jannik auf Twitch zusammenarbeiten –
  * gemeinsame Streams, Raids, Shoutouts oder eine eigene Idee. Eigenständig neben dem Treffpunkt: kein Eintrag
  * in die Partnerliste des Bots. Startet offen (jannikjbi.de/partner-werden, !partner und das Twitch-Panel zeigen hierher).
  */

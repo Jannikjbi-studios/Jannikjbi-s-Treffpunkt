@@ -58,7 +58,7 @@ export async function seedFaq(db: PrismaClient) {
       question: "Wie werden wir Partner?",
       answer: KINDS.partner.teaser,
       keywords: "partner partnerschaft server kooperation zusammenarbeit werbung partnerliste",
-      link: "/partner",
+      link: KINDS.partner.path,
       linkLabel: "Treffpunkt-Partner",
     },
     {
@@ -66,7 +66,7 @@ export async function seedFaq(db: PrismaClient) {
       question: "Ich streame – können wir auf Twitch zusammenarbeiten?",
       answer: KINDS.stream.teaser,
       keywords: "stream streamer twitch raid shoutout gemeinsam collab zusammenarbeit creator",
-      link: "/stream-partner",
+      link: KINDS.stream.path,
       linkLabel: "Stream-Partner",
     },
     {

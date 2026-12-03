@@ -105,3 +105,21 @@ describe("Anträge (Sponsoring-Anfrage)", () => {
     for (const s of p.sections) for (const q of s.questions) expect(q.key.startsWith("promo.")).toBe(true);
   });
 });
+
+describe("Partner-Anfragen unter Anträge", () => {
+  it("feste Stellen liegen unter /antraege, alte Kurz-Links leiten dauerhaft weiter", async () => {
+    expect(positionHref("partner-anfrage", "partner")).toBe("/antraege/partner");
+    expect(positionHref("stream-partner", "stream")).toBe("/antraege/stream-partner");
+    expect(positionHref("sponsoring", "promo")).toBe("/antraege/sponsoring");
+    expect(positionHref("cutter", "team")).toBe("/positionen/cutter");
+    expect(positionHref("ticket", "support")).toBe("/positionen/ticket");
+    const config = (await import("../../next.config")).default;
+    const redirects = await config.redirects!();
+    expect(redirects).toEqual(expect.arrayContaining([
+      { source: "/partner", destination: "/antraege/partner", permanent: true },
+      { source: "/stream-partner", destination: "/antraege/stream-partner", permanent: true },
+    ]));
+    const rewrites = (await config.rewrites!()) as { source: string; destination: string }[];
+    expect(rewrites.findIndex((r) => r.source === "/antraege/partner")).toBeLessThan(rewrites.findIndex((r) => r.source === "/antraege/:slug"));
+  });
+});

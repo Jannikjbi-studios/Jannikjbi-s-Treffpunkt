@@ -5,19 +5,19 @@ import { connection } from "next/server";
 import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { Container, IconTile, PageHero } from "@/components/ui";
 import { listRequestPositions } from "@/lib/data/positions";
-import { positionHref } from "@/lib/kinds";
+import { KINDS, positionHref } from "@/lib/kinds";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Anträge",
-  description: "Du möchtest, dass Jannik dein Spiel, deine App oder dein Produkt vorstellt? Hier findest du alle Anträge.",
+  description: "Sponsoring-Anfragen und Partnerschaften: Stream-Partner auf Twitch oder Treffpunkt-Partner mit deinem Discord-Server. Hier findest du alle Anträge.",
 };
 
 export default function RequestsPage() {
   return (
     <>
       <PageHero label="TREFFPUNKT // ANTRÄGE" title="Anträge" emphasis="an Jannik." compact>
-        <p>Du möchtest, dass Jannik etwas für dich vorstellt? Such dir den passenden Antrag aus – Jannik schaut sich jeden persönlich an.</p>
+        <p>Du möchtest, dass Jannik etwas für dich vorstellt, oder ihr wollt zusammenarbeiten – auf Twitch oder mit deinem Discord-Server? Such dir den passenden Antrag aus – Jannik schaut sich jeden persönlich an.</p>
       </PageHero>
       <Container>
         <Suspense fallback={<div className="nv-skeleton h-64" />}>
@@ -37,8 +37,8 @@ async function List() {
   ]);
   // Partnerschaften: zwei getrennte Dinge – Zusammenarbeit auf Twitch und Partner des Discord-Servers
   const partnerCards = [
-    ...(stream ? [{ href: "/stream-partner", icon: "twitch", title: "Stream-Partner", tag: "Twitch", open: stream.status === "OPEN", tagline: stream.tagline }] : []),
-    ...(partner ? [{ href: "/partner", icon: "handshake", title: "Treffpunkt-Partner", tag: "Discord-Server", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
+    ...(stream ? [{ href: KINDS.stream.path, icon: "twitch", title: "Stream-Partner", tag: "Twitch", open: stream.status === "OPEN", tagline: stream.tagline }] : []),
+    ...(partner ? [{ href: KINDS.partner.path, icon: "handshake", title: "Treffpunkt-Partner", tag: "Discord-Server", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
   ];
   return (
     <div className="space-y-10">

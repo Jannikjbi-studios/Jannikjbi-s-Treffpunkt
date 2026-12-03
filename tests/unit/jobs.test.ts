@@ -159,8 +159,8 @@ describe("Einzelaufruf für einen Antrag", () => {
     expect(t).toContain("📌 **Gut zu wissen:**");
     expect(buttons(m)[0]).toMatchObject({ label: "Antrag stellen", url: "https://portal.jannikjbi.de/antraege/sponsoring" });
   });
-  it("Partner-Anfrage: Knopf führt zu /partner", () => {
+  it("Partner-Anfrage: Knopf führt zu /antraege/partner", () => {
     const m = buildSpotlightMessage({ ...antrag, slug: "partner-anfrage", title: "Partner-Anfrage", icon: "handshake", type: { key: "partner" } }, opts);
-    expect(buttons(m)[0]).toMatchObject({ label: "Anfrage stellen", url: "https://portal.jannikjbi.de/partner" });
+    expect(buttons(m)[0]).toMatchObject({ label: "Anfrage stellen", url: "https://portal.jannikjbi.de/antraege/partner" });
   });
 });

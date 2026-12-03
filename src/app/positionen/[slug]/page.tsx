@@ -15,7 +15,7 @@ import { PositionQa } from "@/components/PositionQa";
 import { FaqList } from "@/components/support/FaqList";
 import { deadlineLabel } from "@/lib/positions/deadline";
 import { db } from "@/lib/db";
-import { kindOf } from "@/lib/kinds";
+import { KINDS, REQUEST_KINDS, kindOf } from "@/lib/kinds";
 
 export default function PositionPage({ params }: PageProps<"/positionen/[slug]">) {
   return (
@@ -43,8 +43,8 @@ async function PositionDetail({ params }: Pick<PageProps<"/positionen/[slug]">, 
       <section className="relative overflow-hidden pt-32 pb-10 sm:pt-40">
         <div className="absolute inset-0 nv-hero-glow pointer-events-none" aria-hidden />
         <Container className="relative">
-          <Link href={isTeam ? "/#positionen" : kind.key === "promo" ? "/antraege" : "/#anfragen"} className="nv-btn nv-btn-quiet nv-btn-sm -ml-3 mb-6">
-            <ArrowLeft size={14} aria-hidden /> {isTeam ? "Alle Positionen" : kind.key === "promo" ? "Alle Anträge" : "Zur Startseite"}
+          <Link href={isTeam ? "/#positionen" : REQUEST_KINDS.includes(kind.key) ? "/antraege" : "/#anfragen"} className="nv-btn nv-btn-quiet nv-btn-sm -ml-3 mb-6">
+            <ArrowLeft size={14} aria-hidden /> {isTeam ? "Alle Positionen" : REQUEST_KINDS.includes(kind.key) ? "Alle Anträge" : "Zur Startseite"}
           </Link>
           <div className="flex items-start gap-5 nv-anim">
             <IconTile icon={position.icon} className="h-14 w-14" />
@@ -307,7 +307,7 @@ function PartnerCrossLink({ kind }: { kind: string }) {
     return (
       <Notice tone="accent" icon={TwitchLogo} title="Du streamst?">
         Du willst mit Jannik auf Twitch zusammenarbeiten – gemeinsame Streams, Raids oder Shoutouts? Das läuft getrennt vom Treffpunkt:{" "}
-        <Link href="/stream-partner" className="nv-link">
+        <Link href={KINDS.stream.path} className="nv-link">
           Stream-Partner-Anfrage
         </Link>
         .
@@ -317,7 +317,7 @@ function PartnerCrossLink({ kind }: { kind: string }) {
     return (
       <Notice tone="info" icon={Handshake} title="Du hast einen Discord-Server?">
         Partnerschaften mit Discord-Servern und Communitys laufen über den Treffpunkt:{" "}
-        <Link href="/partner" className="nv-link">
+        <Link href={KINDS.partner.path} className="nv-link">
           Treffpunkt-Partner-Anfrage
         </Link>
         .

@@ -76,7 +76,7 @@ export const KINDS: Record<KindKey, KindConfig> = {
     confirmations: ["truth", "privacy"],
     acceptedHint: "Wir machen das zusammen! Alles Weitere besprechen wir per Nachricht.",
     teaser: "Du hast einen Discord-Server, eine Community oder eine Marke, die zum Treffpunkt passt? Stell eine Partner-Anfrage – das Team meldet sich.",
-    path: "/partner",
+    path: "/antraege/partner",
     applyLabel: "Anfrage stellen",
     formIntro: "Deine",
     plural: "Anfragen",
@@ -99,7 +99,7 @@ Moin, dein Team von Jannikjbi's Treffpunkt`,
     confirmations: ["truth", "privacy"],
     acceptedHint: "Jannik ist dabei! Wie ihr zusammenarbeitet, besprecht ihr per Nachricht.",
     teaser: "Du streamst und willst mit Jannik auf Twitch zusammenarbeiten – gemeinsame Streams, Raids, Shoutouts oder eine eigene Idee? Stell eine Anfrage.",
-    path: "/stream-partner",
+    path: "/antraege/stream-partner",
     applyLabel: "Anfrage stellen",
     formIntro: "Deine",
     plural: "Anfragen",
@@ -171,7 +171,12 @@ export function kindOf(key: string | null | undefined): KindConfig {
 /** Feste Stellen einzelner Arten (Art mit genau einer „Stelle“). */
 export const KIND_POSITION_SLUG: Partial<Record<KindKey, string>> = { partner: "partner-anfrage", stream: "stream-partner", support: "ticket" };
 
-/** Öffentliche Seite einer Stelle bzw. eines Antrags (Anträge liegen unter /antraege/<slug>). */
+/** Arten, die öffentlich unter „Anträge“ laufen (/antraege/…): Sponsoring-Anfragen und beide Partnerschaften. */
+export const REQUEST_KINDS: readonly KindKey[] = ["promo", "partner", "stream"];
+
+/** Öffentliche Seite einer Stelle bzw. eines Antrags (Anträge und Partner-Anfragen liegen unter /antraege/…). */
 export function positionHref(slug: string, kindKey: string | null | undefined): string {
-  return kindOf(kindKey).key === "promo" ? `/antraege/${slug}` : `/positionen/${slug}`;
+  const kind = kindOf(kindKey);
+  if (KIND_POSITION_SLUG[kind.key] === slug && kind.key !== "support") return kind.path;
+  return REQUEST_KINDS.includes(kind.key) ? `/antraege/${slug}` : `/positionen/${slug}`;
 }

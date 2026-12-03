@@ -38,11 +38,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Kurz-Links für Treffpunkt-Partner (/partner) und Stream-Partner (/stream-partner, Twitch) – URL bleibt; Anträge wie Stellen unter /antraege/<slug>
+  // Anträge wie Stellen unter /antraege/<slug> – auch die Partner-Anfragen: Treffpunkt-Partner (/antraege/partner,
+  // Stelle „partner-anfrage“) und Stream-Partner (/antraege/stream-partner, Twitch). URL bleibt.
   async rewrites() {
     return [
-      { source: "/partner", destination: "/positionen/partner-anfrage" },
-      { source: "/stream-partner", destination: "/positionen/stream-partner" },
+      { source: "/antraege/partner", destination: "/positionen/partner-anfrage" },
       { source: "/antraege/:slug", destination: "/positionen/:slug" },
     ];
   },
@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
       { source: "/antrag", destination: "/antraege", permanent: false },
       // „Werbe-Antrag“ heißt jetzt „Sponsoring-Anfrage“
       { source: "/antraege/werbung", destination: "/antraege/sponsoring", permanent: false },
+      // Partner-Anfragen liegen unter „Anträge“ – alte Kurz-Links (jannikjbi.de, Bot-Posts, Twitch-Panel) dauerhaft (308)
+      { source: "/partner", destination: "/antraege/partner", permanent: true },
+      { source: "/stream-partner", destination: "/antraege/stream-partner", permanent: true },
     ];
   },
   async headers() {

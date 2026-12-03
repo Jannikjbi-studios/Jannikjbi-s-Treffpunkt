@@ -54,7 +54,7 @@ export function ticketPanel(appUrl: string): RESTPostAPIChannelMessageJSONBody {
               { type: 2, style: 2, label: "Meine Tickets", emoji: { name: "📬" }, custom_id: MINE_BUTTON_ID },
             ],
           },
-          { type: 1, components: [link("Bewerben", "📝", "/#positionen"), link("Antrag stellen", "📄", "/antraege"), link("Partner-Anfrage", "🤝", "/positionen/partner-anfrage")] },
+          { type: 1, components: [link("Bewerben", "📝", "/#positionen"), link("Antrag stellen", "📄", "/antraege"), link("Partner-Anfrage", "🤝", "/antraege/partner")] },
           { type: 10, content: "-# Antworten vom Team kommen per DM – dort kannst du mit „Zurückschreiben“ antworten. Alles steht auch im Portal. Mit dem Absenden stimmst du der Datenschutzerklärung des Portals zu." },
         ],
       },

@@ -19,7 +19,7 @@ import { SocialIcon } from "@/components/layout/SocialIcon";
 import { LiveBadge } from "@/components/layout/LiveBadge";
 import { deadlineLabel } from "@/lib/positions/deadline";
 import { listPublicPositions, listRequestPositions, listUpcomingPositions } from "@/lib/data/positions";
-import { positionHref } from "@/lib/kinds";
+import { KINDS, positionHref } from "@/lib/kinds";
 import { getSettings } from "@/lib/settings";
 import { publicEnv } from "@/lib/env";
 import { db } from "@/lib/db";
@@ -309,8 +309,8 @@ async function RequestCards() {
   ]);
   const cards: { kind: string; slug: string; href: string; icon: string; title: string; cta: string; open: boolean; tagline: string; tag?: string }[] = [
     ...requests.map((p) => ({ kind: "promo", slug: p.slug, href: positionHref(p.slug, "promo"), icon: p.icon, title: p.title, cta: "Antrag stellen", open: p.status === "OPEN", tagline: p.tagline })),
-    ...(stream ? [{ kind: "stream", slug: stream.slug, href: "/stream-partner", icon: "twitch", title: "Stream-Partner", tag: "Twitch", cta: "Anfrage stellen", open: stream.status === "OPEN", tagline: stream.tagline }] : []),
-    ...(partner ? [{ kind: "partner", slug: partner.slug, href: "/partner", icon: "handshake", title: "Treffpunkt-Partner", tag: "Discord-Server", cta: "Anfrage stellen", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
+    ...(stream ? [{ kind: "stream", slug: stream.slug, href: KINDS.stream.path, icon: "twitch", title: "Stream-Partner", tag: "Twitch", cta: "Anfrage stellen", open: stream.status === "OPEN", tagline: stream.tagline }] : []),
+    ...(partner ? [{ kind: "partner", slug: partner.slug, href: KINDS.partner.path, icon: "handshake", title: "Treffpunkt-Partner", tag: "Discord-Server", cta: "Anfrage stellen", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
   ];
   if (!cards.length) return null;
   return (
