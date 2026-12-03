@@ -139,3 +139,22 @@ describe("Stream-Partner ist keine Bewerbung", () => {
     expect(JSON.stringify(STREAM_SEED).replace(/\{[a-z_]+\}/g, "")).not.toMatch(/alter|bewerb/i);
   });
 });
+
+describe("Test-Anfragen für Stream-Partner", () => {
+  it("jedes Szenario beantwortet alle Pflichtfragen mit gültigen Werten, Twitch-Links führen zu keinem echten Kanal", async () => {
+    const { STREAM_SEED } = await import("@/lib/setup/kinds-seed");
+    const { STREAM_ANSWERS } = await import("@/lib/setup/test-applications");
+    const qs = STREAM_SEED.position.sections.flatMap((s) => s.questions);
+    for (const [tone, answers] of Object.entries(STREAM_ANSWERS)) {
+      for (const q of qs) {
+        const v = answers[q.key];
+        if (q.required !== false) expect(v, `${tone} / ${q.key}`).toBeDefined();
+        if (v === undefined) continue;
+        if (q.type === "SELECT") expect(q.options, `${tone} / ${q.key}`).toContain(v);
+        if (q.type === "MULTI_SELECT") for (const o of v as string[]) expect(q.options, `${tone} / ${q.key}`).toContain(o);
+        if (q.type === "URL") expect(String(v)).toMatch(/^https:\/\/www\.twitch\.tv\/[a-z]+-[a-z-]+$/);
+      }
+      for (const k of Object.keys(answers)) expect(qs.map((q) => q.key), `${tone} / ${k}`).toContain(k);
+    }
+  });
+});
