@@ -43,6 +43,7 @@ function useAction() {
 const ACCEPT_TEXT: Record<KindKey, { hint: string; confirm: string }> = {
   team: { hint: "Ins Team aufnehmen", confirm: "Die Person wird ins Team aufgenommen." },
   partner: { hint: "Partnerschaft zusagen", confirm: "Die Partner-Anfrage wird angenommen – die Person bekommt die Zusage per Nachricht." },
+  stream: { hint: "Zusammenarbeit zusagen", confirm: "Die Stream-Partner-Anfrage wird angenommen – die Person bekommt die Zusage per Nachricht (kein Eintrag in die Treffpunkt-Partnerliste)." },
   promo: { hint: "Zusagen", confirm: "Die Anfrage wird angenommen – die Person bekommt die Zusage per Nachricht." },
   support: { hint: "Als erledigt schließen", confirm: "Das Ticket wird als erledigt geschlossen – die Person bekommt Bescheid per Nachricht." },
 };

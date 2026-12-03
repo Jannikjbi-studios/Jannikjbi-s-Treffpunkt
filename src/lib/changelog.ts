@@ -88,8 +88,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: "v1.3",
     version: "1.3",
     date: "2026-12-03",
-    title: "Kompakter und mit eigenem Logo",
+    title: "Stream-Partner, kompakter und mit eigenem Logo",
     items: [
+      { kind: "neu", text: "**Stream-Partner (Twitch)** – eigene Anfrage unter /stream-partner für Streamer und Creator, die mit Jannik auf Twitch zusammenarbeiten wollen: gemeinsame Streams, Raids, Shoutouts oder eine eigene Idee. Mit Discord-Login, das Team meldet sich per DM und im Portal." },
+      { kind: "besser", text: "**Treffpunkt-Partner** – die Partner-Anfrage unter /partner heißt jetzt so und ist für Discord-Server, Communitys und Marken. Beide Partnerschaften haben eine eigene Karte auf der Startseite und unter Anträge und verweisen aufeinander." },
       { kind: "neu", text: "**Eigenes Logo** – das Portal hat jetzt ein eigenes Siegel: Jannikjbis Avatar im Goldring mit „JT“-Abzeichen. Es steht im Kopf, im Browser-Tab, auf dem Startbildschirm, in den Discord-Nachrichten und als Profilbild des Bots." },
       { kind: "besser", text: "**Alles kompakter** – kleinere Schrift und Überschriften, weniger Abstände, schlankere Karten, Knöpfe, Eingabefelder, Icons und Tabellenzeilen. Mehr passt auf einen Blick, am Handy bleiben alle Knöpfe gut antippbar. Wem es zu klein ist: unten „Größere Schrift“." },
     ],

@@ -48,7 +48,8 @@ describe("Team-Übersicht: Punkte", () => {
     expect(get("Offene Partner-Anfragen")).toMatchObject({ anzahl: 0, aeltestesSeit: null, dringend: false });
     expect(get("Offene Anträge").anzahl).toBe(0);
     expect(get("Ungelesene Antworten von Antragstellern")).toMatchObject({ anzahl: 1, href: `${BASE}/team/bewerbungen?flag=antwort` });
-    expect(pts).toHaveLength(9);
+    expect(get("Offene Stream-Partner-Anfragen")).toMatchObject({ anzahl: 0, href: `${BASE}/team/bewerbungen?art=stream&status=SUBMITTED&status=IN_REVIEW&status=INTERVIEW` });
+    expect(pts).toHaveLength(11);
   });
 
   it("enthält nur Zahlen, Links und Zeiten", () => {
@@ -61,7 +62,7 @@ describe("Bewerbungsliste: Filter nach Art", () => {
     expect(buildWhere(parseFilters({ art: "support" })).position).toEqual({ type: { key: "support" } });
     expect(buildWhere(parseFilters({ art: "team", position: "stream-mod" })).position).toEqual({
       slug: "stream-mod",
-      type: { key: { notIn: ["partner", "promo", "support"] } },
+      type: { key: { notIn: ["partner", "stream", "promo", "support"] } },
     });
     expect(parseFilters({ art: "quatsch" }).art).toBeUndefined();
   });

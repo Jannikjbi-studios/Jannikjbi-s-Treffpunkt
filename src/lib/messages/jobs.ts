@@ -54,6 +54,7 @@ const ICON_EMOJI: Record<string, string> = {
   users: "👥",
   id: "🪪",
   flask: "🧪",
+  twitch: "📺",
 };
 export const jobEmoji = (icon: string) => ICON_EMOJI[icon] ?? "📌";
 

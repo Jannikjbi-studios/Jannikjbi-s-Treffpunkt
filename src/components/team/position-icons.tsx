@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Code, Confetti, Cube, DeviceMobile, Handshake, Headset, Megaphone, Microphone, Palette, Scissors, ShieldCheck, Sword, Tent, UsersThree } from "@phosphor-icons/react/ssr";
+import { Camera, Code, Confetti, Cube, DeviceMobile, Handshake, Headset, Megaphone, Microphone, Palette, Scissors, ShieldCheck, Sword, Tent, TwitchLogo, UsersThree } from "@phosphor-icons/react/ssr";
 
 const ICONS = {
   scissors: Scissors,
@@ -18,6 +18,7 @@ const ICONS = {
   cube: Cube,
   confetti: Confetti,
   users: UsersThree,
+  twitch: TwitchLogo,
 };
 export const POSITION_ICON_KEYS_CLIENT = Object.keys(ICONS) as (keyof typeof ICONS)[];
 

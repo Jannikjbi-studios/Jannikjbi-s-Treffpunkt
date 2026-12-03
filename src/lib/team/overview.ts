@@ -10,7 +10,7 @@ const OPEN: ApplicationStatus[] = ["SUBMITTED", "IN_REVIEW", "INTERVIEW"];
 /** Ab hier gilt ein Punkt als dringend */
 export const URGENT_MS = 48 * 3_600_000;
 
-const NAMES: Record<KindKey, string> = { team: "Bewerbungen", partner: "Partner-Anfragen", promo: "Anträge", support: "Tickets" };
+const NAMES: Record<KindKey, string> = { team: "Bewerbungen", partner: "Partner-Anfragen", stream: "Stream-Partner-Anfragen", promo: "Anträge", support: "Tickets" };
 
 export interface OverviewPoint {
   label: string;

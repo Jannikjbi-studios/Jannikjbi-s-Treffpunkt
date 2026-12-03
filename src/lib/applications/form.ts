@@ -179,6 +179,7 @@ interface ConfirmationDef {
 const VOICE_LABEL: Record<KindKey, string> = {
   team: "Ich habe ein funktionierendes Mikrofon und bin für das Gespräch und die Absprachen im Team auf Discord erreichbar.",
   partner: "Ich bin für Rückfragen auf Discord erreichbar.",
+  stream: "Ich bin für Rückfragen auf Discord erreichbar.",
   promo: "Ich bin für Rückfragen auf Discord erreichbar.",
   support: "Ich bin für Rückfragen auf Discord erreichbar.",
 };

@@ -57,7 +57,8 @@ export function SiteFooter() {
           <nav aria-label="Mitmachen" className="space-y-2 text-sm">
             <p className="nv-mono mb-3">Mitmachen</p>
             <Link className={link} href="/antraege">Anträge</Link>
-            <Link className={link} href="/partner">Partner-Anfrage</Link>
+            <Link className={link} href="/partner">Treffpunkt-Partner</Link>
+            <Link className={link} href="/stream-partner">Stream-Partner (Twitch)</Link>
             <Link className={link} href="/stream-ideen">Stream-Ideen</Link>
             <Link className={link} href="/ideen?art=idee">Idee einreichen</Link>
             <Link className={link} href="/ideen?art=feedback">Feedback geben</Link>

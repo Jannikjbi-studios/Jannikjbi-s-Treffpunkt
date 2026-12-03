@@ -38,10 +38,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Kurz-Link für die Partner-Anfrage (URL bleibt /partner); Anträge wie Stellen unter /antraege/<slug>
+  // Kurz-Links für Treffpunkt-Partner (/partner) und Stream-Partner (/stream-partner, Twitch) – URL bleibt; Anträge wie Stellen unter /antraege/<slug>
   async rewrites() {
     return [
       { source: "/partner", destination: "/positionen/partner-anfrage" },
+      { source: "/stream-partner", destination: "/positionen/stream-partner" },
       { source: "/antraege/:slug", destination: "/positionen/:slug" },
     ];
   },

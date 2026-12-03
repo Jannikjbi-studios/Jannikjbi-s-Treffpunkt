@@ -20,7 +20,7 @@ import { classifyDiscordError, getDiscordApi, type DiscordApi } from "@/lib/disc
 import { isTestDiscordId } from "@/lib/discord/test-ids";
 import { kindOf, type KindKey } from "@/lib/kinds";
 
-export const DM_DEADLINE_KINDS: readonly KindKey[] = ["team", "partner", "promo"];
+export const DM_DEADLINE_KINDS: readonly KindKey[] = ["team", "partner", "stream", "promo"];
 /** Solange die Frist läuft: so oft (höchstens) eine Test-DM */
 export const PROBE_EVERY_MS = 5 * 60_000;
 /** Knopf „prüfen“: nicht öfter als alle … */

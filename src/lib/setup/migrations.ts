@@ -545,7 +545,28 @@ const MIGRATIONS: { id: string; run: (db: PrismaClient, opts: Options) => Promis
     id: "2026-12-support-faq",
     run: async (db, o) => (o.dryRun ? 0 : (await import("@/lib/support/faq-store")).seedFaq(db)),
   },
+  // Twitch getrennt vom Treffpunkt: neue Art „Stream-Partner (Twitch)“ (/stream-partner, startet offen) samt Bausteinen,
+  // die bisherige Partner-Anfrage heißt „Treffpunkt-Partner“ (nur unveränderte Texte werden ersetzt)
+  {
+    id: "2026-12-stream-partner",
+    run: async (db, o) => {
+      if (o.dryRun) return 0;
+      const created = await (await import("@/lib/setup/base-seed")).seedKinds(db);
+      return created + (await renamePartnerToTreffpunkt(db));
+    },
+  },
 ];
+
+/** Partner-Anfrage → „Treffpunkt-Partner“: Art-Name, Titel, Untertitel und Beschreibung – jeweils nur, wenn noch die alte Fassung drinsteht. */
+export async function renamePartnerToTreffpunkt(db: PrismaClient) {
+  const { PARTNER_TEXT: t } = await import("@/lib/setup/kinds-seed");
+  let n = 0;
+  n += (await db.applicationType.updateMany({ where: { key: "partner", name: t.legacy.typeName }, data: { name: t.typeName } })).count;
+  for (const field of ["title", "tagline", "description"] as const) {
+    n += (await db.position.updateMany({ where: { slug: "partner-anfrage", [field]: t.legacy[field] }, data: { [field]: t[field] } })).count;
+  }
+  return n;
+}
 
 /** Frage „partner.invite“ direkt hinter „partner.link“ einfügen (Reihenfolge der folgenden Fragen rückt nach). */
 async function addPartnerInviteQuestion(db: PrismaClient) {

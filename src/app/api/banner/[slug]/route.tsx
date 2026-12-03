@@ -14,6 +14,7 @@ import {
   Cube,
   DeviceMobile,
   Flask,
+  TwitchLogo,
   Handshake,
   Headset,
   IdentificationCard,
@@ -47,6 +48,7 @@ const ICONS = {
   users: UsersThree,
   id: IdentificationCard,
   flask: Flask,
+  twitch: TwitchLogo,
 };
 
 const W = 1600;

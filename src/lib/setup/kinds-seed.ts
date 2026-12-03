@@ -39,15 +39,34 @@ export const PARTNER_INVITE_QUESTION: SeedSection["questions"][number] = {
   helpText: "Nur bei Discord-Servern – dort Pflicht. Bitte eine Einladung ohne Ablaufdatum: Damit tragen wir euch nach der Zusage automatisch in unsere Partnerliste ein.",
 };
 
-/** Partner-Anfrage: Server, Creator oder Marken schlagen eine Zusammenarbeit vor. Startet geschlossen. */
-export const PARTNER_SEED: KindSeed = {
-  type: { key: "partner", name: "Partner-Anfrage", description: "Kooperationen mit Jannikjbi's Treffpunkt" },
-  position: {
-    slug: "partner-anfrage",
+/**
+ * Texte der Treffpunkt-Partner-Anfrage. Seit 12/2026 klar getrennt von der Stream-Partner-Anfrage (Twitch):
+ * Treffpunkt-Partner = Discord-Server & Community (Partnerliste), Stream-Partner = Zusammenarbeit mit Jannik auf Twitch.
+ * `legacy` = bis dahin ausgelieferte Fassung – nur die wird per Migration ersetzt (vom Team geänderte Texte bleiben).
+ */
+export const PARTNER_TEXT = {
+  typeName: "Treffpunkt-Partner",
+  title: "Treffpunkt-Partner",
+  tagline: "Für Discord-Server, Communitys und Marken: Werdet Partner vom Treffpunkt.",
+  description:
+    "Ihr habt einen Discord-Server, eine Community oder eine Marke, die zu Jannikjbi's Treffpunkt passt? Erzählt uns, wer ihr seid und was ihr vorhabt. Das Team schaut sich jede Anfrage an und meldet sich – Discord-Server tragen wir nach der Zusage in unsere Partnerliste ein. Du streamst und willst mit Jannik auf Twitch zusammenarbeiten? Dafür gibt es die Stream-Partner-Anfrage.",
+  legacy: {
+    typeName: "Partner-Anfrage",
     title: "Partner-Anfrage",
     tagline: "Server, Creator oder Marke? Schlag uns eine Zusammenarbeit vor.",
     description:
       "Du hast einen Discord-Server, einen Kanal oder eine Idee, die zu Jannik und dem Treffpunkt passt? Erzähl uns, wer ihr seid und was ihr vorhabt. Das Team schaut sich jede Anfrage an und meldet sich – ein Gespräch gibt es nur, wenn es passt.",
+  },
+};
+
+/** Treffpunkt-Partner: Discord-Server, Creator oder Marken schlagen eine Partnerschaft vor. Startet geschlossen. */
+export const PARTNER_SEED: KindSeed = {
+  type: { key: "partner", name: PARTNER_TEXT.typeName, description: "Partnerschaften mit dem Discord-Server Jannikjbi's Treffpunkt" },
+  position: {
+    slug: "partner-anfrage",
+    title: PARTNER_TEXT.title,
+    tagline: PARTNER_TEXT.tagline,
+    description: PARTNER_TEXT.description,
     icon: "handshake",
     status: "CLOSED",
     cooldownDays: 30,
@@ -134,6 +153,115 @@ export const PARTNER_SEED: KindSeed = {
       category: "SONSTIGES",
       title: "Partner – Infos für Partner",
       body: "**Für Partner:**\n- Werbung und Partner-Posts laufen nur nach Absprache mit dem Team.\n- Affiliate-Links und Werbung kennzeichnen wir immer.\n- Ansprechpartner ist der Partner-Manager bzw. die Leitung im Ticket.",
+    },
+  ],
+};
+
+/**
+ * Stream-Partner (Twitch, /stream-partner): Streamer und Creator wollen mit Jannik auf Twitch zusammenarbeiten –
+ * gemeinsame Streams, Raids, Shoutouts oder eine eigene Idee. Eigenständig neben dem Treffpunkt: kein Eintrag
+ * in die Partnerliste des Bots. Startet offen (jannikjbi.de/partner-werden, !partner und das Twitch-Panel zeigen hierher).
+ */
+export const STREAM_SEED: KindSeed = {
+  type: { key: "stream", name: "Stream-Partner (Twitch)", description: "Zusammenarbeit mit Jannik auf Twitch" },
+  position: {
+    slug: "stream-partner",
+    title: "Stream-Partner",
+    tagline: "Du streamst? Lass uns auf Twitch zusammenarbeiten.",
+    description:
+      "Du streamst auf Twitch und kannst dir eine Zusammenarbeit mit Jannik vorstellen – gemeinsame Streams, Raids, Shoutouts oder eine ganz eigene Idee? Erzähl uns, wer du bist, was du streamst und was dir vorschwebt. Jannik schaut sich jede Anfrage selbst an. Versprechen gibt es vorher keine: Du schlägst vor, wir melden uns. Das ist unabhängig vom Treffpunkt-Discord – für Partnerschaften mit Discord-Servern gibt es die Treffpunkt-Partner-Anfrage.",
+    icon: "twitch",
+    status: "OPEN",
+    cooldownDays: 30,
+    tasks: [
+      "Kurzes Formular: dein Kanal, was du streamst und was du dir vorstellst",
+      "Jannik schaut sich deinen Kanal und deine Idee an",
+      "Antwort per DM und im Portal – bei Fragen melden wir uns",
+    ],
+    requirements: [
+      "Du streamst selbst (Twitch, gern auch weitere Plattformen)",
+      "Ehrliche Angaben zu Zuschauern und Streamzeiten – Größe ist kein Ausschlusskriterium",
+      "Passt zu Jannik und der Community: kein NSFW, kein Hate, keine Glücksspiel-Streams",
+      "Du bist auf dem Treffpunkt-Discord, damit wir dich erreichen",
+    ],
+    sections: [
+      {
+        key: "stream.channel",
+        title: "Dein Kanal",
+        description: "Damit wir uns ein Bild machen können.",
+        questions: [
+          { key: "stream.twitch", label: "Dein Twitch-Kanal", type: "URL", placeholder: "https://twitch.tv/…" },
+          {
+            key: "stream.links",
+            label: "Weitere Kanäle (YouTube, TikTok, Kick …)",
+            type: "LONG_TEXT",
+            required: false,
+            maxLength: 500,
+            placeholder: "Optional – ein Link pro Zeile",
+          },
+          { key: "stream.content", label: "Was streamst du?", type: "LONG_TEXT", minLength: 30, maxLength: 1000, placeholder: "z. B. GTA RP auf NRW Roleplay, Just Chatting, Minecraft …" },
+          { key: "stream.schedule", label: "Wie oft und wann streamst du?", type: "SHORT_TEXT", maxLength: 200, placeholder: "z. B. 3× pro Woche abends ab 19 Uhr" },
+          {
+            key: "stream.viewers",
+            label: "Wie viele Zuschauer hast du im Schnitt? (ehrlich – das ist kein Ausschlusskriterium)",
+            type: "SELECT",
+            options: ["unter 10", "10–30", "30–100", "100–500", "über 500"],
+          },
+        ],
+      },
+      {
+        key: "stream.idea",
+        title: "Eure Zusammenarbeit",
+        description: "Du schlägst vor – je konkreter, desto schneller können wir antworten.",
+        questions: [
+          {
+            key: "stream.collab",
+            label: "Welche Zusammenarbeit stellst du dir vor?",
+            type: "LONG_TEXT",
+            minLength: 50,
+            maxLength: 1500,
+            placeholder: "z. B. gemeinsamer Stream, gegenseitige Raids oder Shoutouts, ein gemeinsames Event – oder etwas ganz anderes",
+          },
+          { key: "stream.fit", label: "Warum passt ihr zusammen?", type: "LONG_TEXT", minLength: 40, maxLength: 1000 },
+        ],
+      },
+    ],
+  },
+  templates: [
+    {
+      category: "EINGANG",
+      title: "Stream-Partner – Anfrage angekommen",
+      body: "Moin {name}! 👋\n\ndanke für deine Stream-Partner-Anfrage ({bewerbungs_id}). Jannik schaut sich deinen Kanal und deine Idee in Ruhe an und meldet sich – {bearbeitungszeit}.\n\n{teammitglied}",
+    },
+    {
+      category: "RUECKFRAGE",
+      title: "Stream-Partner – Rückfrage",
+      body: "Moin {name},\n\nzu deiner Stream-Partner-Anfrage haben wir noch eine Frage:\n\n{grund}\n\nAntworte einfach direkt hier im Portal.\n\n{teammitglied}",
+    },
+    {
+      category: "EINLADUNG",
+      title: "Stream-Partner – Kurz absprechen",
+      body: "Moin {name},\n\ndeine Idee gefällt Jannik! Lass uns kurz auf Discord sprechen, wie ihr das umsetzt. Schreib hier zwei, drei Zeiten, die dir passen.\n\n{teammitglied}",
+    },
+    {
+      category: "ERINNERUNG",
+      title: "Stream-Partner – Noch aktuell?",
+      body: "Moin {name},\n\nwir hatten dir zu {bewerbungs_id} geschrieben und noch nichts gehört. Ist die Zusammenarbeit für dich noch aktuell? Sonst schließen wir die Anfrage in ein paar Tagen.\n\n{teammitglied}",
+    },
+    {
+      category: "ANNAHME",
+      title: "Stream-Partner – Zusage",
+      body: "Moin {name}! 🎉\n\nJannik ist dabei – lass uns zusammen auf Twitch loslegen.\n\n**So machen wir's:**\n{grund}\n\nAlles Weitere (Termine, Absprachen) läuft hier im Portal oder per DM.\n\n{teammitglied}",
+    },
+    {
+      category: "ABLEHNUNG",
+      title: "Stream-Partner – Passt gerade nicht",
+      body: "Moin {name},\n\ndanke für deine Anfrage! Gerade passt eine Zusammenarbeit leider nicht:\n\n{grund}\n\nDas sagt nichts über deinen Kanal – ab dem **{sperrfrist}** kannst du gern wieder anfragen. Viel Erfolg beim Streamen! 💜\n\n{teammitglied}",
+    },
+    {
+      category: "SONSTIGES",
+      title: "Stream-Partner – Twitch ist nicht der Treffpunkt",
+      body: "Moin {name},\n\nkurz zur Einordnung: Eine Stream-Partnerschaft ist eine Zusammenarbeit auf Twitch (gemeinsame Streams, Raids, Shoutouts) – das ist etwas anderes als die Partnerliste vom Treffpunkt auf Discord. Hast du auch einen Discord-Server, den du als Partner eintragen lassen willst? Dafür gibt es im Portal die Anfrage „Treffpunkt-Partner“ unter /partner.\n\n{teammitglied}",
     },
   ],
 };
@@ -307,5 +435,5 @@ export const SUPPORT_SEED: KindSeed = {
   ],
 };
 
-/** Weitere Bewerbungsarten neben „Team“: Partner-Anfrage, Anträge (Sponsoring-Anfrage) und Support-Tickets. */
-export const KIND_SEEDS: KindSeed[] = [PARTNER_SEED, PROMO_SEED, SUPPORT_SEED];
+/** Weitere Bewerbungsarten neben „Team“: Treffpunkt-Partner, Stream-Partner (Twitch), Anträge (Sponsoring-Anfrage) und Support-Tickets. */
+export const KIND_SEEDS: KindSeed[] = [PARTNER_SEED, STREAM_SEED, PROMO_SEED, SUPPORT_SEED];

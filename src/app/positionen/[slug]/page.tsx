@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowLeft, ArrowRight, CheckCircle, ClockCountdown, ListChecks, Prohibit, Target } from "@phosphor-icons/react/ssr";
+import { ArrowLeft, ArrowRight, CheckCircle, ClockCountdown, Handshake, ListChecks, Prohibit, Target, TwitchLogo } from "@phosphor-icons/react/ssr";
 import { Container, IconTile, Notice, formatDay } from "@/components/ui";
 import { getPublicPosition } from "@/lib/data/positions";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -49,7 +49,17 @@ async function PositionDetail({ params }: Pick<PageProps<"/positionen/[slug]">, 
           <div className="flex items-start gap-5 nv-anim">
             <IconTile icon={position.icon} className="h-14 w-14" />
             <div>
-              <p className="nv-label">{isTeam ? `Position // ${position.title}` : kind.key === "promo" ? `Antrag // ${position.title}` : `${kind.noun} // Treffpunkt`}</p>
+              <p className="nv-label">
+                {isTeam
+                  ? `Position // ${position.title}`
+                  : kind.key === "promo"
+                    ? `Antrag // ${position.title}`
+                    : kind.key === "stream"
+                      ? "Stream-Partner // Twitch"
+                      : kind.key === "partner"
+                        ? "Treffpunkt-Partner // Discord-Server"
+                        : `${kind.noun} // Treffpunkt`}
+              </p>
               <h1 className="nv-headline text-5xl sm:text-6xl mt-3">
                 {position.title}
                 <em>.</em>
@@ -70,6 +80,7 @@ async function PositionDetail({ params }: Pick<PageProps<"/positionen/[slug]">, 
               <ListCard icon={<ListChecks size={20} aria-hidden />} title={isTeam ? "Deine Aufgaben" : "So läuft's"} items={position.tasks} />
               <ListCard icon={<Target size={20} aria-hidden />} title="Was du mitbringst" items={position.requirements} />
             </div>
+            <PartnerCrossLink kind={kind.key} />
             {kind.key === "support" && (
               <Suspense fallback={null}>
                 <FaqList />
@@ -288,4 +299,29 @@ function PositionSkeleton() {
 async function QaBox({ positionId, slug }: { positionId: string; slug: string }) {
   const user = await getCurrentUser();
   return <PositionQa positionId={positionId} loggedIn={!!user} loginHref={`/login?callbackUrl=${encodeURIComponent(`/positionen/${slug}`)}`} />;
+}
+
+/** Twitch und Treffpunkt sind zwei Paar Schuhe: auf der einen Partner-Anfrage auf die jeweils andere verweisen. */
+function PartnerCrossLink({ kind }: { kind: string }) {
+  if (kind === "partner")
+    return (
+      <Notice tone="accent" icon={TwitchLogo} title="Du streamst?">
+        Du willst mit Jannik auf Twitch zusammenarbeiten – gemeinsame Streams, Raids oder Shoutouts? Das läuft getrennt vom Treffpunkt:{" "}
+        <Link href="/stream-partner" className="nv-link">
+          Stream-Partner-Anfrage
+        </Link>
+        .
+      </Notice>
+    );
+  if (kind === "stream")
+    return (
+      <Notice tone="info" icon={Handshake} title="Du hast einen Discord-Server?">
+        Partnerschaften mit Discord-Servern und Communitys laufen über den Treffpunkt:{" "}
+        <Link href="/partner" className="nv-link">
+          Treffpunkt-Partner-Anfrage
+        </Link>
+        .
+      </Notice>
+    );
+  return null;
 }

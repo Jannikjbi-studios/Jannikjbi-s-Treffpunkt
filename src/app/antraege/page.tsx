@@ -30,10 +30,16 @@ export default function RequestsPage() {
 
 async function List() {
   await connection();
-  const [requests, partner] = await Promise.all([
+  const [requests, partner, stream] = await Promise.all([
     listRequestPositions(),
     db.position.findFirst({ where: { slug: "partner-anfrage", status: { not: "HIDDEN" }, type: { key: "partner", active: true } }, select: { status: true, tagline: true } }),
+    db.position.findFirst({ where: { slug: "stream-partner", status: { not: "HIDDEN" }, type: { key: "stream", active: true } }, select: { status: true, tagline: true } }),
   ]);
+  // Partnerschaften: zwei getrennte Dinge – Zusammenarbeit auf Twitch und Partner des Discord-Servers
+  const partnerCards = [
+    ...(stream ? [{ href: "/stream-partner", icon: "twitch", title: "Stream-Partner", tag: "Twitch", open: stream.status === "OPEN", tagline: stream.tagline }] : []),
+    ...(partner ? [{ href: "/partner", icon: "handshake", title: "Treffpunkt-Partner", tag: "Discord-Server", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
+  ];
   return (
     <div className="space-y-10">
       {requests.length === 0 ? (
@@ -64,14 +70,31 @@ async function List() {
           })}
         </ul>
       )}
-      {partner && (
-        <p className="text-sm text-muted">
-          Discord-Server, Creator oder Partnerschaft?{" "}
-          <Link href="/partner" className="nv-link">
-            Zur Partner-Anfrage
-          </Link>
-          {partner.status !== "OPEN" && " (gerade geschlossen)"}.
-        </p>
+      {partnerCards.length > 0 && (
+        <section aria-labelledby="partnerschaften" className="space-y-4">
+          <h2 id="partnerschaften" className="nv-label">Partnerschaften</h2>
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+            {partnerCards.map((c) => (
+              <li key={c.href}>
+                <Link href={c.href} className="nv-card nv-card-hover group flex items-start gap-5 p-6 h-full">
+                  <IconTile icon={c.icon} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-display text-2xl">{c.title}</h3>
+                      <span className="nv-pill nv-pill-red !text-[0.7rem] !py-0.5">{c.tag}</span>
+                      <span className={`nv-pill !text-[0.7rem] !py-0.5 ${c.open ? "nv-tone-success" : ""}`}>{c.open ? "Offen" : "Gerade geschlossen"}</span>
+                    </div>
+                    <p className="mt-1 text-sm text-muted">{c.tagline}</p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-red-text">
+                      {c.open ? "Anfrage stellen" : "Mehr erfahren"}
+                      <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden />
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

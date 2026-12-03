@@ -12,6 +12,7 @@ const ACCENTS: Record<string, string> = {
   tent: "#F28C28", // 🎪 Event-Team
   handshake: "#14C8B8", // 🤝 Partner-Manager
   megaphone: "#FFC123",
+  twitch: "#9146FF", // 📺 Stream-Partner
 };
 
 export const DEFAULT_ACCENT = "#FFC123";

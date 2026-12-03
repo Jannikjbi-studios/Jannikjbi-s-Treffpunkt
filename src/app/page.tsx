@@ -299,16 +299,18 @@ async function UpcomingList() {
   );
 }
 
-/** Neben den Stellen: alle Anträge (/antraege/<slug>) und die Partner-Anfrage – nur, wenn nicht versteckt. */
+/** Neben den Stellen: alle Anträge (/antraege/<slug>), Treffpunkt-Partner und Stream-Partner (Twitch) – nur, wenn nicht versteckt. */
 async function RequestCards() {
   await connection();
-  const [requests, partner] = await Promise.all([
+  const [requests, partner, stream] = await Promise.all([
     listRequestPositions(),
     db.position.findFirst({ where: { slug: "partner-anfrage", status: { not: "HIDDEN" }, type: { key: "partner", active: true } }, select: { slug: true, status: true, tagline: true } }),
+    db.position.findFirst({ where: { slug: "stream-partner", status: { not: "HIDDEN" }, type: { key: "stream", active: true } }, select: { slug: true, status: true, tagline: true } }),
   ]);
-  const cards = [
+  const cards: { kind: string; slug: string; href: string; icon: string; title: string; cta: string; open: boolean; tagline: string; tag?: string }[] = [
     ...requests.map((p) => ({ kind: "promo", slug: p.slug, href: positionHref(p.slug, "promo"), icon: p.icon, title: p.title, cta: "Antrag stellen", open: p.status === "OPEN", tagline: p.tagline })),
-    ...(partner ? [{ kind: "partner", slug: partner.slug, href: "/partner", icon: "handshake", title: "Partner-Anfrage", cta: "Anfrage stellen", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
+    ...(stream ? [{ kind: "stream", slug: stream.slug, href: "/stream-partner", icon: "twitch", title: "Stream-Partner", tag: "Twitch", cta: "Anfrage stellen", open: stream.status === "OPEN", tagline: stream.tagline }] : []),
+    ...(partner ? [{ kind: "partner", slug: partner.slug, href: "/partner", icon: "handshake", title: "Treffpunkt-Partner", tag: "Discord-Server", cta: "Anfrage stellen", open: partner.status === "OPEN", tagline: partner.tagline }] : []),
   ];
   if (!cards.length) return null;
   return (
@@ -316,11 +318,12 @@ async function RequestCards() {
       <Container>
         <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${cards.length > 1 ? "lg:grid-cols-2" : ""}`}>
           {cards.map((c) => (
-            <Link key={c.slug} id={c.kind === "partner" ? "partner" : undefined} href={c.href} className="nv-card nv-card-hover group flex flex-col gap-4 p-6 sm:flex-row sm:items-center scroll-mt-28">
+            <Link key={c.slug} id={c.kind === "partner" || c.kind === "stream" ? c.kind : undefined} href={c.href} className="nv-card nv-card-hover group flex flex-col gap-4 p-6 sm:flex-row sm:items-center scroll-mt-28">
               <IconTile icon={c.icon} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-2xl">{c.title}</h3>
+                  {c.tag && <span className="nv-pill nv-pill-red !text-[0.7rem] !py-0.5">{c.tag}</span>}
                   <span className={`nv-pill !text-[0.7rem] !py-0.5 ${c.open ? "nv-tone-success" : ""}`}>{c.open ? "Offen" : "Noch geschlossen"}</span>
                 </div>
                 <p className="mt-1 text-sm text-muted">{c.tagline}</p>
