@@ -10,8 +10,6 @@
  *     erschienen?“) und im Warteraum (DM an den Betreuer) – siehe lib/team/voice.ts.
  *  6. Partnerliste: angenommene Partner-Anfragen beim CoreMind-Bot eintragen, falls es
  *     direkt nach der Annahme nicht geklappt hat (lib/partner/sync.ts).
- *  7. Kanal-Posts: Meilensteine (YouTube-Abos, Twitch-Follower), neue Clips/Shorts und der
- *     Streamplan der Woche in Janniks Discord-Kanälen (lib/kanal/posts.ts), alle 10 Minuten.
  *  4. Online-Status: Solange der Worker läuft, ist der Bot in Discord „online“
  *     und zeigt die Zahl offener Bewerbungen (ohne Worker: offline – Vercel
  *     kann keine dauerhafte Gateway-Verbindung halten).
@@ -28,8 +26,6 @@ import { handleVoiceState } from "@/lib/team/voice";
 import { beat } from "@/lib/team/alerts";
 import { runDuePartnerSyncs } from "@/lib/partner/sync";
 import { runDmDeadlines } from "@/lib/applications/dm-deadline";
-import { runKanalPosts } from "@/lib/kanal/posts";
-import { getDiscordApi } from "@/lib/discord/client";
 
 const OUTBOX_INTERVAL_MS = 15_000;
 const RETENTION_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -142,21 +138,6 @@ async function dmDeadlineTick() {
   }
 }
 
-let kanalRunning = false;
-/** Meilensteine, neue Clips/Shorts und Streamplan in Janniks Discord-Kanälen */
-async function kanalTick() {
-  if (kanalRunning || !process.env.DISCORD_BOT_TOKEN) return;
-  kanalRunning = true;
-  try {
-    const r = await runKanalPosts(db, getDiscordApi());
-    if (r.length) log("Kanal-Posts:", r.join(" | "));
-  } catch (e) {
-    console.error("[worker] Kanal-Posts-Fehler", e);
-  } finally {
-    kanalRunning = false;
-  }
-}
-
 async function retentionTick() {
   try {
     const r = await runRetention();
@@ -178,8 +159,6 @@ async function main() {
   const t2 = setInterval(retentionTick, RETENTION_INTERVAL_MS);
   const t3 = setInterval(partnerTick, 60_000);
   const t4 = setInterval(dmDeadlineTick, 60_000);
-  setTimeout(() => void kanalTick(), 20_000);
-  const t5 = setInterval(kanalTick, 10 * 60_000);
 
   const shutdown = async (signal: string) => {
     log(`${signal} – fahre herunter`);
@@ -187,7 +166,6 @@ async function main() {
     clearInterval(t2);
     clearInterval(t3);
     clearInterval(t4);
-    clearInterval(t5);
     await client?.destroy().catch(() => {});
     await db.$disconnect().catch(() => {});
     process.exit(0);
