@@ -1,17 +1,39 @@
 import { describe, expect, it, vi } from "vitest";
-import { clipNachricht, kanaele, meilensteinPost, neueEintraege, planWoche, runKanalPosts, streamplanNachricht, KANAL_STANDARD } from "@/lib/kanal/posts";
+import { clipNachricht, kanaele, meilensteinNachricht, meilensteinPost, naechstesZiel, neueEintraege, planWoche, runKanalPosts, streamplanNachricht, KANAL_STANDARD } from "@/lib/kanal/posts";
 
 describe("Kanal-Posts: Meilensteine", () => {
-  it("erster Lauf kündigt den aktuellen Stand an", () => {
-    expect(meilensteinPost(undefined, 130, 30)).toEqual({ posten: 130, merken: 120 });
+  it("erster Lauf merkt sich nur den Stand", () => {
+    expect(meilensteinPost(undefined, 130)).toEqual({ posten: null, merken: 100 });
+    expect(meilensteinPost(undefined, 263)).toEqual({ posten: null, merken: 250 });
   });
-  it("neuer voller Schritt wird angekündigt, sonst nichts", () => {
-    expect(meilensteinPost(120, 149, 30)).toEqual({ posten: null, merken: 120 });
+  it("nur runde Zahlen werden angekündigt", () => {
+    expect(meilensteinPost(100, 149)).toEqual({ posten: null, merken: 100 });
+    expect(meilensteinPost(100, 150)).toEqual({ posten: 150, merken: 150 });
+    expect(meilensteinPost(250, 299)).toEqual({ posten: null, merken: 250 });
+    expect(meilensteinPost(250, 300)).toEqual({ posten: 300, merken: 300 });
+    expect(meilensteinPost(1900, 2040)).toEqual({ posten: 2000, merken: 2000 });
+    expect(meilensteinPost(2000, 2400)).toEqual({ posten: null, merken: 2000 });
+    expect(meilensteinPost(2000, 2500)).toEqual({ posten: 2500, merken: 2500 });
+  });
+  it("bei einem Sprung nur die höchste, bei Rückgang nichts", () => {
+    expect(meilensteinPost(100, 215)).toEqual({ posten: 200, merken: 200 });
+    expect(meilensteinPost(150, 140)).toEqual({ posten: null, merken: 150 });
+  });
+  it("feste Schrittweite aus der Umgebung geht weiter", () => {
     expect(meilensteinPost(120, 150, 30)).toEqual({ posten: 150, merken: 150 });
   });
-  it("bei einem Sprung nur der höchste Schritt, bei Rückgang nichts", () => {
-    expect(meilensteinPost(120, 215, 30)).toEqual({ posten: 210, merken: 210 });
-    expect(meilensteinPost(150, 140, 30)).toEqual({ posten: null, merken: 150 });
+  it("nächstes Ziel ist die nächste runde Zahl", () => {
+    expect(naechstesZiel(150)).toBe(200);
+    expect(naechstesZiel(450)).toBe(500);
+    expect(naechstesZiel(500)).toBe(600);
+    expect(naechstesZiel(1900)).toBe(2000);
+  });
+  it("Ankündigung ist ein Embed ohne Erwähnungen", () => {
+    const m = meilensteinNachricht("youtube", 150, undefined, new Date("2026-12-07T12:00:00Z"));
+    expect(m.content).toBeUndefined();
+    expect(m.embeds?.[0]).toMatchObject({ title: "🎉 150 Abos auf YouTube!", url: "https://www.youtube.com/@jannikjbi" });
+    expect(m.embeds?.[0].description).toContain("**200 Abos**");
+    expect(m.allowed_mentions).toEqual({ parse: [] });
   });
 });
 
@@ -65,15 +87,15 @@ describe("Kanal-Posts: Lauf", () => {
   const daten = (stats: object, neu: object) => async (url: string) =>
     url.includes("/api/stats") ? { werte: stats } : url.includes("/api/neu") ? neu : { tage: [{ datum: "2026-12-07", frei: false, start: "17:30", ende: "22:30", titel: "Test" }] };
 
-  it("erster Lauf: Stand ankündigen, Clips nur merken, Streamplan posten; danach bearbeiten statt neu", async () => {
+  it("erster Lauf: Stand und Clips nur merken, Streamplan posten; danach bearbeiten statt neu", async () => {
     const db = fakeDb();
     const api = { postMessage: vi.fn(async () => "m1"), editMessage: vi.fn(async () => {}) };
     const now = new Date("2026-12-07T01:00:00Z");
     const neu = { clips: [{ id: "c1", url: "https://clips.twitch.tv/c1", titel: "Clip", datum: "2026-12-06" }], shorts: [] };
     // @ts-expect-error – schlanke Test-Doubles
     const log1 = await runKanalPosts(db, api, { now, env: {}, fetcher: daten({ youtubeAbos: 130, twitchFollower: 263 }, neu) });
-    expect(log1).toEqual(["Meilenstein youtube 130", "Meilenstein twitch 263", "Streamplan 2026-12-07 gepostet"]);
-    expect(api.postMessage).toHaveBeenCalledTimes(3);
+    expect(log1).toEqual(["Streamplan 2026-12-07 gepostet"]);
+    expect(api.postMessage).toHaveBeenCalledTimes(1);
 
     const neu2 = { clips: [...neu.clips, { id: "c2", url: "https://clips.twitch.tv/c2", titel: "Neu", datum: "2026-12-07" }], shorts: [] };
     // @ts-expect-error – schlanke Test-Doubles
@@ -91,7 +113,7 @@ describe("Kanal-Posts: Lauf", () => {
   it("gelöschte Streamplan-Nachricht wird neu gepostet", async () => {
     const db = fakeDb();
     db.m.set("kanal:streamplan", { woche: "2026-11-30", messageId: "alt", inhalt: "x" });
-    db.m.set("kanal:meilensteine", { youtube: 120, twitch: 240 });
+    db.m.set("kanal:meilensteine:rund", { youtube: 100, twitch: 250 });
     db.m.set("kanal:clips", { ids: [] });
     const weg = Object.assign(new Error("weg"), { kind: "not_found" });
     const api = { postMessage: vi.fn(async () => "neu"), editMessage: vi.fn(async () => { throw weg; }) };

@@ -1,8 +1,8 @@
 /**
  * Kanal-Posts für Janniks Discord (läuft im Worker, alle 10 Minuten):
- *  1. Meilensteine: YouTube-Abos und Twitch-Follower (von jannikjbi.de/api/stats). Bei jedem
- *     vollen Schritt (Standard 30: 150, 180 …) eine kleine Ankündigung. Beim allerersten Lauf
- *     wird einmal der aktuelle Stand angekündigt.
+ *  1. Meilensteine: YouTube-Abos und Twitch-Follower (von jannikjbi.de/api/stats). Nur bei runden
+ *     Zahlen (bis 500 alle 50, bis 2.000 alle 100, bis 10.000 alle 500, danach alle 1.000) eine
+ *     Ankündigung als Embed. Der erste Lauf merkt sich nur den Stand (keine Ankündigung).
  *  2. Neue Clips/Shorts: Twitch-Clips und YouTube-Shorts (jannikjbi.de/api/neu), die der Bot
  *     noch nicht kennt. Beim allerersten Lauf wird nur gemerkt, was es schon gibt (kein Nachposten).
  *  3. Streamplan: EINE Nachricht mit dem Plan der Woche (jannikjbi.de/api/streamplan), die der Bot
@@ -11,7 +11,7 @@
  *
  * Kanäle (IDs sind keine Geheimnisse, darum mit Standardwert):
  *   DISCORD_MEILENSTEIN_CHANNEL_ID, DISCORD_CLIPS_CHANNEL_ID, DISCORD_STREAMPLAN_CHANNEL_ID
- * Schrittweite: KANAL_MEILENSTEIN_SCHRITT (Standard 30). Abschalten: KANAL_POSTS=false
+ * Feste Schrittweite statt runder Zahlen: KANAL_MEILENSTEIN_SCHRITT. Abschalten: KANAL_POSTS=false
  * Stand in der Tabelle Setting unter „kanal:…“.
  */
 import type { PrismaClient } from "@prisma/client";
@@ -36,40 +36,61 @@ export function kanaele(env: Record<string, string | undefined> = process.env) {
   };
 }
 
-export function schritt(env: Record<string, string | undefined> = process.env) {
+/** Feste Schrittweite aus der Umgebung, sonst undefined = runde Zahlen. */
+export function schritt(env: Record<string, string | undefined> = process.env): number | undefined {
   const n = Number(env.KANAL_MEILENSTEIN_SCHRITT);
-  return Number.isInteger(n) && n >= 5 && n <= 10_000 ? n : 30;
+  return Number.isInteger(n) && n >= 5 && n <= 10_000 ? n : undefined;
 }
+
+/** Abstand der runden Zahlen in dieser Größenordnung: 50, 100, 500 oder 1.000. */
+export const rundeSchritt = (zahl: number) => (zahl < 500 ? 50 : zahl < 2_000 ? 100 : zahl < 10_000 ? 500 : 1_000);
 
 // ─── Reine Funktionen (getestet) ───────────────────────────────
 
-/** Höchster voller Schritt, der erreicht ist (z. B. 163 bei Schritt 30 → 150). */
-export const meilenstein = (zahl: number, step: number) => Math.floor(zahl / step) * step;
+/** Höchste runde Zahl, die erreicht ist (z. B. 163 → 150, 1.234 → 1.200). */
+export const meilenstein = (zahl: number, step?: number) => {
+  const s = step ?? rundeSchritt(zahl);
+  return Math.floor(zahl / s) * s;
+};
+
+/** Die nächste runde Zahl über `zahl`. */
+export const naechstesZiel = (zahl: number, step?: number) => {
+  const m = meilenstein(zahl, step);
+  return m + (step ?? rundeSchritt(m));
+};
 
 /**
- * Was ist zu posten? `alt` = zuletzt angekündigter Meilenstein (undefined = noch nie gelaufen).
- * Erster Lauf: einmal der aktuelle Stand. Sonst nur, wenn ein neuer voller Schritt erreicht ist
- * (bei einem Sprung über mehrere Schritte nur der höchste – kein Spam). Fällt die Zahl, passiert nichts.
+ * Was ist zu posten? `alt` = zuletzt angekündigte runde Zahl (undefined = noch nie gelaufen).
+ * Erster Lauf: nur merken. Sonst nur, wenn eine neue runde Zahl erreicht ist
+ * (bei einem Sprung über mehrere nur die höchste – kein Spam). Fällt die Zahl, passiert nichts.
  */
-export function meilensteinPost(alt: number | undefined, zahl: number, step: number): { posten: number | null; merken: number } {
+export function meilensteinPost(alt: number | undefined, zahl: number, step?: number): { posten: number | null; merken: number } {
   const m = meilenstein(zahl, step);
-  if (alt === undefined) return { posten: zahl, merken: m };
+  if (alt === undefined) return { posten: null, merken: m };
   if (m > alt && m > 0) return { posten: m, merken: m };
   return { posten: null, merken: Math.max(alt, 0) };
 }
 
 const PLATTFORM = {
-  youtube: { name: "YouTube", wort: "Abos", emoji: "▶️", url: "https://www.youtube.com/@jannikjbi" },
-  twitch: { name: "Twitch", wort: "Follower", emoji: "💜", url: "https://www.twitch.tv/jannikjbi" },
+  youtube: { name: "YouTube", wort: "Abos", farbe: 0xff0033, url: "https://www.youtube.com/@jannikjbi" },
+  twitch: { name: "Twitch", wort: "Follower", farbe: 0x9146ff, url: "https://www.twitch.tv/jannikjbi" },
 } as const;
 export type Plattform = keyof typeof PLATTFORM;
 
-export function meilensteinNachricht(p: Plattform, zahl: number, step: number, erster: boolean): RESTPostAPIChannelMessageJSONBody {
+export function meilensteinNachricht(p: Plattform, zahl: number, step?: number, now = new Date()): RESTPostAPIChannelMessageJSONBody {
   const P = PLATTFORM[p];
-  const ziel = meilenstein(zahl, step) + step;
-  const kopf = erster ? `${P.emoji} **${zahl.toLocaleString("de-DE")} ${P.wort} auf ${P.name}!**` : `🎉 **${zahl.toLocaleString("de-DE")} ${P.wort} auf ${P.name}!**`;
+  const de = (n: number) => n.toLocaleString("de-DE");
   return {
-    content: `${kopf}\nDanke an jeden Einzelnen von euch 💛 Nächstes Ziel: **${ziel.toLocaleString("de-DE")}**.\n<${P.url}>`,
+    embeds: [
+      {
+        color: P.farbe,
+        title: `🎉 ${de(zahl)} ${P.wort} auf ${P.name}!`,
+        url: P.url,
+        description: `Danke an jeden Einzelnen von euch 💛\n\nNächstes Ziel: **${de(naechstesZiel(zahl, step))} ${P.wort}**`,
+        footer: { text: "Jannikjbi's Treffpunkt" },
+        timestamp: now.toISOString(),
+      },
+    ],
     allowed_mentions: { parse: [] },
   };
 }
@@ -157,6 +178,8 @@ async function schreiben(db: PrismaClient, key: string, value: object) {
   await db.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
 }
 
+const MEILENSTEIN_KEY = "kanal:meilensteine:rund";
+
 export async function runKanalPosts(db: PrismaClient, api: DiscordApi, opts: { now?: Date; fetcher?: Fetcher; env?: Record<string, string | undefined> } = {}) {
   const env = opts.env ?? process.env;
   if (env.KANAL_POSTS === "false") return [];
@@ -165,18 +188,19 @@ export async function runKanalPosts(db: PrismaClient, api: DiscordApi, opts: { n
   // 1. Meilensteine
   try {
     const stats = (await get(`${SEITE()}/api/stats`)) as { werte?: { youtubeAbos?: number; twitchFollower?: number } };
-    const stand = (await lesen<Partial<Record<Plattform, number>>>(db, "kanal:meilensteine")) ?? {};
+    // Eigener Schlüssel für die runden Zahlen: der alte Stand (Schritt 30) würde sonst 250 Follower nachträglich ankündigen.
+    const stand = (await lesen<Partial<Record<Plattform, number>>>(db, MEILENSTEIN_KEY)) ?? {};
     const neu = { ...stand };
     for (const [p, zahl] of [["youtube", stats.werte?.youtubeAbos], ["twitch", stats.werte?.twitchFollower]] as const) {
       if (typeof zahl !== "number" || !Number.isFinite(zahl) || zahl < 0) continue;
       const r = meilensteinPost(stand[p], zahl, step);
       if (r.posten !== null) {
-        await api.postMessage(K.meilensteine, meilensteinNachricht(p, r.posten, step, stand[p] === undefined));
+        await api.postMessage(K.meilensteine, meilensteinNachricht(p, r.posten, step, now));
         log.push(`Meilenstein ${p} ${r.posten}`);
       }
       neu[p] = r.merken;
     }
-    await schreiben(db, "kanal:meilensteine", neu);
+    await schreiben(db, MEILENSTEIN_KEY, neu);
   } catch (e) {
     log.push(`Meilensteine: ${(e as Error).message}`);
   }
